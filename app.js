@@ -112,7 +112,13 @@ const BRAND_ABBR = {
   "Rudolph Care": "RUDOLPH",
   "Dieux Skin": "DIEUX",
   "YSL Beauty": "YSL",
-  "CurrentBody": "CURRENTB."
+  "CurrentBody": "CURRENTB.",
+  "Maybelline New York": "MAYBELL.",
+  "Urban Decay": "URBAN D.",
+  "Chantecaille": "CHANTEC.",
+  "Jillian Dempsey": "J. DEMPSEY",
+  "Anastasia Beverly Hills": "A.B.H.",
+  "NYX Professional Makeup": "NYX"
 };
 
 function shortBrandLabel(brand) {

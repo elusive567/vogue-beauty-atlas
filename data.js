@@ -1,4 +1,4 @@
-// Vogue Beauty Atlas — 100% Verified 2023–2026 Global Beauty & Skincare Catalog (220 Products · 16 Editions)
+// Vogue Beauty Atlas — 100% Verified 2023–2026 Global Beauty & Skincare Catalog (235 Products · 16 Editions)
 
 const VOGUE_EDITIONS = [
   { id: "uk", name: "British Vogue", country: "United Kingdom", region: "Europe", flag: "🇬🇧", url: "https://www.vogue.co.uk/beauty", photo: "serums", accent: "#c85a47", signature: "Clinical British icons (Medik8, Augustinus Bader), luxury makeup (Victoria Beckham, Lisa Eldridge), and Seoul K-beauty discoveries.", trends: ["Retinaldehyde", "Clean Minimalism", "K-Beauty Gems"] },
@@ -27,7 +27,7 @@ const CATEGORIES = [
   { id: "moisturizers", label: "Moisturizers", subtitle: "Barrier & Luxury Creams", photo: "hero", stepOrder: 4 },
   { id: "spf", label: "SPF & Sun Care", subtitle: "Zero-Cast Daily UV", photo: "spf", stepOrder: 5 },
   { id: "masks", label: "Masks & Patches", subtitle: "Hydrogel & SOS Care", photo: "masks", stepOrder: 6 },
-  { id: "lip-eye", label: "Lip & Eye", subtitle: "Balms, Oils & Liners", photo: "lips_eyes", stepOrder: 7 },
+  { id: "lip-eye", label: "Lip & Eye", subtitle: "Lips, Mascaras, Liners & Brows", photo: "lips_eyes", stepOrder: 7 },
   { id: "makeup", label: "Makeup", subtitle: "MERIT, Blush & Complexion", photo: "makeup", stepOrder: 8 },
   { id: "hair-tools", label: "Hair, Body & Tech", subtitle: "K18, Retinol & LED", photo: "hair_tools", stepOrder: 9 }
 ];
@@ -5378,5 +5378,721 @@ const PRODUCTS = [
     editorTip: "Massage a few drops into clean, dry scalp before bed—sinks in cleanly with zero oily pillow marks.",
     pack: { shape: "dropper", c1: "#8c5324", c2: "#f5f4f0", swatch: "#e8d4b8", bg: "#f7f1e8" },
     photo: "hair_tools"
+  },
+  // ==================== 15 VOGUE MASCARA, EYELINER & EYEBROW PICKS (2024–2026) -> 235 TOTAL ====================
+  {
+    id: "westman-eye-want-you",
+    name: "Eye Want You Mascara",
+    brand: "Westman Atelier",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 45,
+    priceTier: "$$",
+    routineStep: "Makeup — Clean Volumizing Mascara",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Creamy plant-wax buildable lash formula",
+    keyActives: [
+      {
+        name: "Plant-Based Carnauba & Candelilla Waxes",
+        benefit: "Defines, lengthens, and conditions lashes without clumping or flaking."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Named Best Luxury Brown Mascara in Vogue Scandinavia's October 2026 edit for its slim precision brush and plush, refined lash finish.",
+    awardLabel: "Vogue 2026 Best Luxury Mascara",
+    editorTip: "Sweep Clean Le Brun on lower lashes and Clean Black on top for editorial lift.",
+    pack: {
+      shape: "lipoil",
+      c1: "#1f1d1b",
+      c2: "#d4b26a",
+      swatch: "#3d281f",
+      bg: "#f4f0e9"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "dior-diorshow-overcurl",
+    name: "Diorshow Iconic Overcurl Mascara",
+    brand: "Dior",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "fr",
+      "uk",
+      "us"
+    ],
+    origin: "France",
+    priceUsd: 35,
+    priceTier: "$$",
+    routineStep: "Makeup — Curling & Volumizing Mascara",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Lash-fortifying 24-hour curl-locking mascara",
+    keyActives: [
+      {
+        name: "Cotton Nectar & Floral Care",
+        benefit: "Nourishes and strengthens lashes while locking in a dramatic 24-hour C-curl."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: false,
+      fragranceFree: false,
+      dermTested: true,
+      refillable: true,
+      sensitiveSafe: true
+    },
+    vogueNote: "Crowned Best Curling Waterproof Mascara in Vogue Scandinavia's November 2026 guide—its curved brush locks in curl without a metal curler.",
+    awardLabel: "Vogue 2026 Best Curling Mascara",
+    editorTip: "Press the concave side of the curved wand at the lash root for 3 seconds to set the curl.",
+    pack: {
+      shape: "lipoil",
+      c1: "#1e1f26",
+      c2: "#c9cdd4",
+      swatch: "#1a1a1d",
+      bg: "#eff1f6"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "ct-pillow-talk-mascara",
+    name: "Pillow Talk Push Up Lashes! Mascara",
+    brand: "Charlotte Tilbury",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "uk",
+      "us"
+    ],
+    origin: "UK",
+    priceUsd: 29,
+    priceTier: "$",
+    routineStep: "Makeup — Lifting & Curling Mascara",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Weightless keratin-infused lift mascara",
+    keyActives: [
+      {
+        name: "Kerestore™ 2.0 Keratin & Carnauba Wax",
+        benefit: "Lifts lashes vertically from root to tip with 24-hour stretch and definition."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Vogue Scandinavia's October 2026 Best Curling Brown Mascara pick—praised in berry-brown Dream Pop as a push-up bra for lashes.",
+    awardLabel: "Vogue 2026 Push-Up Lash Pick",
+    editorTip: "Load lashes with the flat side of the paddle brush, then twist to comb through with the bristles.",
+    pack: {
+      shape: "lipoil",
+      c1: "#c88a8f",
+      c2: "#d4a86e",
+      swatch: "#4a242b",
+      bg: "#faf0f1"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "tarte-tartelette-tubing",
+    name: "Tartelette Tubing Mascara",
+    brand: "Tarte",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "us",
+      "au"
+    ],
+    origin: "USA",
+    priceUsd: 28,
+    priceTier: "$",
+    routineStep: "Makeup — Tubing Mascara",
+    skinTypes: [
+      "All",
+      "Sensitive",
+      "Oily"
+    ],
+    texture: "Flake-free micro-tubing polymer mascara",
+    keyActives: [
+      {
+        name: "Shea Butter, Castor Oil & Micro-Tubing Polymers",
+        benefit: "Wraps each lash in smudge-proof lengthening tubes that rinse off with warm water."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Selected as Best Tubing Brown Mascara in Vogue Scandinavia's October 2026 roundup for zero midday transfer and effortless warm-water removal.",
+    awardLabel: "Vogue 2026 Best Tubing Mascara",
+    editorTip: "Splash with warm water and gently slide tubes off with fingertips—no tugging or eye remover needed.",
+    pack: {
+      shape: "lipoil",
+      c1: "#9f6ea8",
+      c2: "#e3c57b",
+      swatch: "#2c2220",
+      bg: "#f6f0f8"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "maybelline-sky-high",
+    name: "Lash Sensational Sky High Mascara",
+    brand: "Maybelline New York",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 14,
+    priceTier: "$",
+    routineStep: "Makeup — Lengthening Mascara",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Lightweight bamboo-fiber lengthening mascara",
+    keyActives: [
+      {
+        name: "Bamboo Extract & Lengthening Fibers",
+        benefit: "Extends every lash from root to tip with a flexible tower wand and zero weight."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: false,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Featured in Vogue US's Best Mascaras 2025 and Vogue Scandinavia's November 2026 Best Lengthening Waterproof Mascara roundup.",
+    awardLabel: "Vogue Best Lengthening Hero",
+    editorTip: "Wiggle the flexible silicone brush into inner-corner lashes to fan out the entire lash line.",
+    pack: {
+      shape: "lipoil",
+      c1: "#d99ea7",
+      c2: "#242220",
+      swatch: "#1a1a1a",
+      bg: "#fbedef"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "chanel-le-crayon-khol",
+    name: "Le Crayon Khôl Intense Eye Pencil",
+    brand: "Chanel",
+    category: "lip-eye",
+    year: 2025,
+    editions: [
+      "sg",
+      "us",
+      "fr",
+      "uk"
+    ],
+    origin: "France",
+    priceUsd: 36,
+    priceTier: "$$",
+    routineStep: "Makeup — Kohl Eyeliner Pencil",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Ultra-soft semi-matte kohl eye pencil",
+    keyActives: [
+      {
+        name: "Hydrogenated Jojoba Oil, Shea Butter & Vitamin E",
+        benefit: "Glides smoothly along the waterline and lash line for instant eye-opening definition."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: false,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Praised in Vogue Singapore & Vogue US's November 2025 eyeliner guide—especially in peach-nude shade 69 Clair—for subtly reviving tired eyes.",
+    awardLabel: "Vogue Best Subtle Eyeliner",
+    editorTip: "Trace 69 Clair along the lower waterline for wide-awake brightness without stark white contrast.",
+    pack: {
+      shape: "pencil",
+      c1: "#1c1b1a",
+      c2: "#e8cfc0",
+      swatch: "#e5cab8",
+      bg: "#f6f2ed"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "ud-247-glide-on",
+    name: "24/7 Glide-On Waterproof Eyeliner Pencil",
+    brand: "Urban Decay",
+    category: "lip-eye",
+    year: 2025,
+    editions: [
+      "sg",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 23,
+    priceTier: "$",
+    routineStep: "Makeup — Waterproof Gel Eyeliner",
+    skinTypes: [
+      "All",
+      "Oily",
+      "Sensitive"
+    ],
+    texture: "Ultra-creamy waterproof gel-pencil liner",
+    keyActives: [
+      {
+        name: "Jojoba Oil, Vitamin E & Cottonseed Oil",
+        benefit: "Delivers 50% hydrating ingredients that glide on smoothly and lock down waterproof."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Highlighted by Vogue Singapore & Vogue US beauty editors in November 2025 for its richly pigmented, waterproof glide across 30+ shades.",
+    awardLabel: "Vogue Waterproof Liner Icon",
+    editorTip: "Blend within 30 seconds for a smoky wing before the waterproof gel formula sets for 24 hours.",
+    pack: {
+      shape: "pencil",
+      c1: "#3e2f5b",
+      c2: "#c0c5ce",
+      swatch: "#29222d",
+      bg: "#f2eff7"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "glossier-no1-pencil",
+    name: "No. 1 Pencil Creamy Long-Wearing Eyeliner",
+    brand: "Glossier",
+    category: "lip-eye",
+    year: 2025,
+    editions: [
+      "sg",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 18,
+    priceTier: "$",
+    routineStep: "Makeup — Creamy Eyeliner Pencil",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Plush demi-matte transfer-resistant pencil",
+    keyActives: [
+      {
+        name: "Rice Bran Wax & Hydrogenated Castor Oil",
+        benefit: "Melts on contact for crisp editorial wings or tightlining with 12-hour transfer resistance."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Named a standout liner in Vogue Singapore & Vogue US's November 2025 edit for its saturated, melt-on-contact pigment and modern shade range.",
+    awardLabel: "Vogue Modern Liner Pick",
+    editorTip: "Pre-swipe lids with micellar water to remove excess oil for razor-sharp 12-hour wear.",
+    pack: {
+      shape: "pencil",
+      c1: "#f3eee8",
+      c2: "#22201e",
+      swatch: "#2c2a28",
+      bg: "#f8f4ef"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "chantecaille-eye-kajal",
+    name: "Brightening Eye Kajal",
+    brand: "Chantecaille",
+    category: "lip-eye",
+    year: 2025,
+    editions: [
+      "sg",
+      "us",
+      "uk"
+    ],
+    origin: "France / USA",
+    priceUsd: 34,
+    priceTier: "$$",
+    routineStep: "Makeup — Sensitive-Eye Kajal Liner",
+    skinTypes: [
+      "All",
+      "Sensitive",
+      "Dry"
+    ],
+    texture: "Velvety aloe-infused brightening kajal",
+    keyActives: [
+      {
+        name: "Aloe Barbadensis, Jojoba & Safflower Oils",
+        benefit: "Soothes sensitive lash lines while illuminating the whites of the eyes."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Picked as Best for Sensitive Eyes in Vogue Singapore & Vogue US's November 2025 eyeliner feature for its soothing aloe-infused nude kajal.",
+    awardLabel: "Vogue Best Sensitive-Eye Liner",
+    editorTip: "Dot softly into inner corners and along the waterline to erase redness instantly.",
+    pack: {
+      shape: "pencil",
+      c1: "#2a2726",
+      c2: "#e8c4be",
+      swatch: "#f0d3cd",
+      bg: "#faf1ef"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "jillian-dempsey-khol",
+    name: "Khôl Eyeliner",
+    brand: "Jillian Dempsey",
+    category: "lip-eye",
+    year: 2025,
+    editions: [
+      "sg",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 20,
+    priceTier: "$",
+    routineStep: "Makeup — Clean Waterproof Kohl Liner",
+    skinTypes: [
+      "All",
+      "Sensitive",
+      "Dry"
+    ],
+    texture: "Silky organic-oil kohl with built-in smudger",
+    keyActives: [
+      {
+        name: "Organic Jojoba Oil, Marula Oil & Shea Butter",
+        benefit: "Hydrates delicate lids for effortless, tug-free waterproof pigment and smudging."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Vogue Singapore & Vogue US's November 2025 Best Clean Eyeliner—recommended by celebrity makeup artists for its silky organic-oil glide.",
+    awardLabel: "Vogue Best Clean Eyeliner",
+    editorTip: "Use the built-in opposite-end smudger immediately after lining for an effortless lived-in smoke.",
+    pack: {
+      shape: "pencil",
+      c1: "#1f1e1d",
+      c2: "#d6b87c",
+      swatch: "#262220",
+      bg: "#f6f2e8"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "chanel-stylo-sourcils-hp",
+    name: "Stylo Sourcils Haute Précision Microfine Eyebrow Pencil",
+    brand: "Chanel",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "fr",
+      "us",
+      "uk"
+    ],
+    origin: "France",
+    priceUsd: 44,
+    priceTier: "$$",
+    routineStep: "Makeup — Microfine Eyebrow Pencil",
+    skinTypes: [
+      "All",
+      "Oily",
+      "Sensitive"
+    ],
+    texture: "Waterproof microblading-inspired retractable pencil",
+    keyActives: [
+      {
+        name: "Plant-Based Waxes, Castor Derivative & Jojoba Esters",
+        benefit: "Creates ultra-fine, humidity-resistant hair-like strokes for 12-hour wear."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: false,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Crowned Best Eyebrow Pencil Overall in Vogue Scandinavia's May 2026 eyebrow guide for its micro-tip hair-stroke precision and soft spoolie.",
+    awardLabel: "Vogue 2026 Best Brow Pencil",
+    editorTip: "Flick upward with feather-light pressure in sparse spots, then brush through with the built-in spoolie.",
+    pack: {
+      shape: "pencil",
+      c1: "#181818",
+      c2: "#c9a86a",
+      swatch: "#5a4332",
+      bg: "#f5f1ea"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "ct-legendary-brows",
+    name: "Legendary Brows Micro-Precision Tinted Brow Gel",
+    brand: "Charlotte Tilbury",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "uk",
+      "us"
+    ],
+    origin: "UK",
+    priceUsd: 28,
+    priceTier: "$",
+    routineStep: "Makeup — Tinted Eyebrow Gel",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Water-resistant wax-enriched tinted brow gel",
+    keyActives: [
+      {
+        name: "Elasticizing Wax, Vitamin E & Castor Oil",
+        benefit: "Coats, tints, and thickens even tiny brow hairs in one precision sweep."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: false,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Named Best Eyebrow Gel in Vogue Scandinavia's May 2026 edit for its micro-precision brush that tints, thickens, and grooms in a single step.",
+    awardLabel: "Vogue 2026 Best Brow Gel",
+    editorTip: "Brush lightly against the grain first to coat fine hairs, then comb upward and outward to set.",
+    pack: {
+      shape: "lipoil",
+      c1: "#8f3246",
+      c2: "#d8b46c",
+      swatch: "#593d2b",
+      bg: "#f8edf0"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "abh-brow-freeze-gel",
+    name: "Brow Freeze Gel",
+    brand: "Anastasia Beverly Hills",
+    category: "lip-eye",
+    year: 2024,
+    editions: [
+      "uk",
+      "scandi",
+      "us"
+    ],
+    origin: "USA",
+    priceUsd: 26,
+    priceTier: "$",
+    routineStep: "Makeup — Clear Laminating Brow Gel",
+    skinTypes: [
+      "All",
+      "Oily",
+      "Sensitive"
+    ],
+    texture: "Extreme-hold clear wax-gel hybrid with comb",
+    keyActives: [
+      {
+        name: "Polyacrylate-2 Crosspolymer & Glycerin",
+        benefit: "Locks coarse or unruly brow hairs into a laminated, feathered arch with zero flaking."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Featured in British Vogue's March 2024 brow transformation and cited in Vogue Scandinavia's 2026 brow guide for glossy laminated hold.",
+    awardLabel: "British Vogue Brow Icon",
+    editorTip: "Use the long bristles to coat and lift hairs, then flatten with the short side for salon lamination.",
+    pack: {
+      shape: "lipoil",
+      c1: "#d8dce2",
+      c2: "#1f1e1d",
+      swatch: "#eef0f3",
+      bg: "#f3f4f6"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "nyx-micro-brow-pencil",
+    name: "Micro Brow Pencil",
+    brand: "NYX Professional Makeup",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "uk",
+      "us"
+    ],
+    origin: "USA",
+    priceUsd: 12,
+    priceTier: "$",
+    routineStep: "Makeup — Drugstore Micro Brow Pencil",
+    skinTypes: [
+      "All",
+      "Sensitive"
+    ],
+    texture: "Ultra-slim vegan mechanical brow pencil",
+    keyActives: [
+      {
+        name: "Vegan Botanical Waxes & Micro-Pigments",
+        benefit: "Draws ultra-fine, natural hair-like strokes to fill sparse arches cleanly."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Picked as Best Drugstore Eyebrow Pencil in Vogue Scandinavia's May 2026 roundup—praised for rivaling luxury micro pencils at $12.",
+    awardLabel: "Vogue 2026 Best Budget Brow",
+    editorTip: "Keep the tip twisted just 1mm out to prevent snapping and achieve crisp micro-strokes.",
+    pack: {
+      shape: "pencil",
+      c1: "#232120",
+      c2: "#a88369",
+      swatch: "#5e4637",
+      bg: "#f5f0ec"
+    },
+    photo: "lips_eyes"
+  },
+  {
+    id: "abh-dipbrow-pomade",
+    name: "DIPBROW Pomade",
+    brand: "Anastasia Beverly Hills",
+    category: "lip-eye",
+    year: 2026,
+    editions: [
+      "scandi",
+      "us",
+      "uk"
+    ],
+    origin: "USA",
+    priceUsd: 25,
+    priceTier: "$",
+    routineStep: "Makeup — Waterproof Brow Pomade",
+    skinTypes: [
+      "All",
+      "Oily",
+      "Combination"
+    ],
+    texture: "Full-pigment smudge-free waterproof brow cream",
+    keyActives: [
+      {
+        name: "Waterproof Emollient Polymers & Vitamin E",
+        benefit: "Sculpts, fills, and defines brows with buildable, humidity-proof matte pigment."
+      }
+    ],
+    attributes: {
+      kBeauty: false,
+      vegan: true,
+      crueltyFree: true,
+      fragranceFree: true,
+      dermTested: true,
+      refillable: false,
+      sensitiveSafe: true
+    },
+    vogueNote: "Selected as Best Eyebrow Pomade in Vogue Scandinavia's May 2026 eyebrow guide for full-pigment, waterproof sculpting power.",
+    awardLabel: "Vogue 2026 Best Brow Pomade",
+    editorTip: "Tap an angled brush onto the inside of the cap to remove excess before sketching hair strokes.",
+    pack: {
+      shape: "jar",
+      c1: "#22201e",
+      c2: "#5e4434",
+      swatch: "#543c2d",
+      bg: "#f5efe9"
+    },
+    photo: "lips_eyes"
   }
 ];
