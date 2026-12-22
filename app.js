@@ -24,11 +24,13 @@ const state = {
   brand: "all",
   mood: null,
   year: "all",
+  priceTier: "all",
   skinType: "All",
   sort: "newest",
   layout: "grouped",
   brandsExpanded: false,
-  hairSub: "all",
+  catSub: "all",
+  discoveryTab: "mood",
   search: "",
   attributes: new Set(),
   region: "all",
@@ -36,14 +38,40 @@ const state = {
   compare: JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "[]").slice(0, 3)
 };
 
-const HAIR_SUBS = [
-  { id: "all", label: "All Hair, Body & Tech", fn: () => true },
-  { id: "shampoo", label: "🧴 Shampoos", fn: (p) => /shampoo/i.test(p.routineStep) || /shampoo/i.test(p.name) },
-  { id: "conditioner", label: "💧 Conditioners", fn: (p) => /conditioner/i.test(p.routineStep) || /conditioner/i.test(p.name) },
-  { id: "mask", label: "✨ Hair Masks", fn: (p) => /hair.*mask|hair repair/i.test(p.routineStep) || (/mask|masque/i.test(p.name) && !/led/i.test(p.name)) },
-  { id: "oil", label: "🌿 Hair Oils", fn: (p) => /hair.*oil/i.test(p.routineStep) },
-  { id: "other", label: "⚡ Scalp, Body & Tech", fn: (p) => !/shampoo|conditioner|hair.*mask|hair repair|hair.*oil/i.test(p.routineStep) }
+const PRICE_TIERS = [
+  { id: "all", label: "All Prices", sub: "" },
+  { id: "$", label: "$ Under $30", sub: "Everyday & Pharmacy" },
+  { id: "$$", label: "$$ $30–$69", sub: "Prestige" },
+  { id: "$$$", label: "$$$ $70+", sub: "Luxury & Tech" }
 ];
+
+const CATEGORY_SUBS = {
+  "lip-eye": [
+    { id: "all", label: "All Lip & Eye", fn: () => true },
+    { id: "mascara", label: "🖤 Mascaras", fn: (p) => /mascara|lash/i.test(p.routineStep + " " + p.name) },
+    { id: "eyeliner", label: "✏️ Eyeliners", fn: (p) => /liner|kajal|khôl|khol/i.test(p.routineStep + " " + p.name) && !/brow|sourcils/i.test(p.routineStep + " " + p.name) },
+    { id: "brows", label: "✨ Eyebrows", fn: (p) => /brow|sourcils/i.test(p.routineStep + " " + p.name) },
+    { id: "lip-color", label: "💄 Lipsticks & Tints", fn: (p) => /lipstick|lip blush|lip tint|lip glaze/i.test(p.routineStep + " " + p.name) },
+    { id: "lip-care", label: "🍯 Lip Balms, Oils & Masks", fn: (p) => /lip/i.test(p.routineStep + " " + p.name) && !/lipstick|lip blush|lip tint|lip glaze|eye & lip/i.test(p.routineStep + " " + p.name) },
+    { id: "eye-care", label: "👁️ Eye Creams & Serums", fn: (p) => /eye/i.test(p.routineStep + " " + p.name) && !/liner|kajal|khôl|khol|brow|mascara|lash/i.test(p.routineStep + " " + p.name) }
+  ],
+  "makeup": [
+    { id: "all", label: "All Face Makeup", fn: () => true },
+    { id: "complexion", label: "✨ Foundation & Skin Tint", fn: (p) => /foundation|skin tint|complexion|flawless filter|serum|skin wear|soft-matte base|cc |correcting/i.test(p.routineStep + " " + p.name) && !/blush|bronz|concealer|powder|setting|highlight/i.test(p.routineStep + " " + p.name) },
+    { id: "blush", label: "🌸 Blush", fn: (p) => /blush|cheek/i.test(p.routineStep + " " + p.name) },
+    { id: "bronzer", label: "☀️ Bronzer & Sculpt", fn: (p) => /bronz|contour|sculpt/i.test(p.routineStep + " " + p.name) },
+    { id: "concealer", label: "🪄 Concealer & Glow", fn: (p) => /concealer|highlight|wand|palette|illuminator|glass balm|glowy|futuredew/i.test(p.routineStep + " " + p.name) && !/blush/i.test(p.routineStep + " " + p.name) },
+    { id: "setting", label: "☁️ Powder & Setting", fn: (p) => /powder|setting|spray|primer|blur/i.test(p.routineStep + " " + p.name) && !/blush|bronz/i.test(p.routineStep + " " + p.name) }
+  ],
+  "hair-tools": [
+    { id: "all", label: "All Hair, Body & Tech", fn: () => true },
+    { id: "shampoo", label: "🧴 Shampoos", fn: (p) => /shampoo/i.test(p.routineStep) || /shampoo/i.test(p.name) },
+    { id: "conditioner", label: "💧 Conditioners", fn: (p) => /conditioner/i.test(p.routineStep) || /conditioner/i.test(p.name) },
+    { id: "mask", label: "✨ Hair Masks", fn: (p) => /hair.*mask|hair repair/i.test(p.routineStep) || (/mask|masque/i.test(p.name) && !/led/i.test(p.name)) },
+    { id: "oil", label: "🌿 Hair Oils", fn: (p) => /hair.*oil/i.test(p.routineStep) },
+    { id: "other", label: "⚡ Scalp, Body & Tech", fn: (p) => !/shampoo|conditioner|hair.*mask|hair repair|hair.*oil/i.test(p.routineStep) }
+  ]
+};
 
 const QUICK_REGIONS = [
   { id: "all", label: "All Regions", fn: () => true },
@@ -293,13 +321,15 @@ function getFiltered() {
   const q = state.search.trim().toLowerCase();
   const moodObj = state.mood ? MOOD_EDITS.find((m) => m.id === state.mood) : null;
   const regObj = QUICK_REGIONS.find((r) => r.id === state.regionQuick);
-  const hairSubObj = state.category === "hair-tools" ? HAIR_SUBS.find((h) => h.id === state.hairSub) : null;
+  const subList = CATEGORY_SUBS[state.category];
+  const catSubObj = subList ? subList.find((s) => s.id === state.catSub) : null;
 
   let list = PRODUCTS.filter((p) => {
     if (moodObj && !moodObj.filter(p)) return false;
     if (regObj && !regObj.fn(p)) return false;
     if (state.category !== "all" && p.category !== state.category) return false;
-    if (hairSubObj && !hairSubObj.fn(p)) return false;
+    if (catSubObj && !catSubObj.fn(p)) return false;
+    if (state.priceTier !== "all" && p.priceTier !== state.priceTier) return false;
     if (state.edition !== "all" && !p.editions.includes(state.edition)) return false;
     if (state.brand !== "all" && p.brand !== state.brand) return false;
     if (state.year !== "all" && String(p.year) !== state.year) return false;
@@ -309,7 +339,7 @@ function getFiltered() {
     if (q) {
       const edText = p.editions.map((id) => getEd(id)?.name || "").join(" ");
       const actText = p.keyActives.map((a) => `${a.name} ${a.benefit}`).join(" ");
-      const hay = `${p.name} ${p.brand} ${p.origin} ${p.vogueNote} ${p.awardLabel} ${edText} ${actText} ${getCat(p.category)?.label || ""}`.toLowerCase();
+      const hay = `${p.name} ${p.brand} ${p.origin} ${p.routineStep} ${p.vogueNote} ${p.awardLabel} ${edText} ${actText} ${getCat(p.category)?.label || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -334,6 +364,48 @@ function updateCounts() {
   document.getElementById("statVegan").textContent = PRODUCTS.filter((p) => p.attributes.vegan).length;
 }
 
+function renderDiscoveryTabs() {
+  const dots = {
+    mood: Boolean(state.mood),
+    region: state.regionQuick !== "all",
+    brands: state.brand !== "all"
+  };
+  document.querySelectorAll(".discovery-tab").forEach((tab) => {
+    const id = tab.dataset.dtab;
+    const active = state.discoveryTab === id;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+    const existingDot = tab.querySelector(".dtab-dot");
+    if (dots[id] && !existingDot) {
+      const dot = document.createElement("span");
+      dot.className = "dtab-dot";
+      dot.title = "Active filter";
+      tab.appendChild(dot);
+    } else if (!dots[id] && existingDot) {
+      existingDot.remove();
+    }
+  });
+  document.querySelectorAll(".discovery-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.dataset.dpanel === state.discoveryTab);
+  });
+}
+
+function renderPriceTierRow() {
+  const row = document.getElementById("priceTierRow");
+  if (!row) return;
+  row.innerHTML = `<span class="price-tier-label">Price Tier</span>` + PRICE_TIERS.map((t) => {
+    const n = t.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.priceTier === t.id).length;
+    return `<button type="button" class="price-pill ${state.priceTier === t.id ? "active" : ""}" data-ptier="${t.id}">${t.label} <span>(${n})</span></button>`;
+  }).join("");
+  row.querySelectorAll("[data-ptier]").forEach((btn) => {
+    btn.onclick = () => {
+      state.priceTier = state.priceTier === btn.dataset.ptier ? "all" : btn.dataset.ptier;
+      renderPriceTierRow();
+      renderProducts();
+    };
+  });
+}
+
 function renderRegionStrip() {
   const strip = document.getElementById("regionStrip");
   if (!strip) return;
@@ -345,6 +417,7 @@ function renderRegionStrip() {
     btn.onclick = () => {
       state.regionQuick = state.regionQuick === btn.dataset.rquick ? "all" : btn.dataset.rquick;
       renderRegionStrip();
+      renderDiscoveryTabs();
       renderProducts();
     };
   });
@@ -376,6 +449,7 @@ function renderMoods() {
     btn.onclick = () => {
       state.mood = state.mood === btn.dataset.mood ? null : btn.dataset.mood;
       renderMoods();
+      renderDiscoveryTabs();
       renderProducts();
     };
   });
@@ -383,24 +457,25 @@ function renderMoods() {
 
 const STICKY_SHORT = { all: "All Picks", toners: "Toners", serums: "Serums", spf: "SPF", masks: "Masks", "hair-tools": "Hair & Tech" };
 
-function renderHairSubStrip() {
-  const wrap = document.getElementById("hairSubStrip");
+function renderCatSubStrip() {
+  const wrap = document.getElementById("catSubStrip");
   if (!wrap) return;
-  if (state.category !== "hair-tools") {
+  const subs = CATEGORY_SUBS[state.category];
+  if (!subs) {
     wrap.style.display = "none";
     wrap.innerHTML = "";
     return;
   }
   wrap.style.display = "flex";
-  const hairItems = PRODUCTS.filter((p) => p.category === "hair-tools");
-  wrap.innerHTML = HAIR_SUBS.map((h) => {
-    const n = hairItems.filter(h.fn).length;
-    return `<button type="button" class="brand-pill ${state.hairSub === h.id ? "active" : ""}" data-hair-sub="${h.id}">${h.label} (${n})</button>`;
+  const catItems = PRODUCTS.filter((p) => p.category === state.category);
+  wrap.innerHTML = subs.map((s) => {
+    const n = catItems.filter(s.fn).length;
+    return `<button type="button" class="brand-pill ${state.catSub === s.id ? "active" : ""}" data-cat-sub="${s.id}">${s.label} (${n})</button>`;
   }).join("");
-  wrap.querySelectorAll("[data-hair-sub]").forEach((btn) => {
+  wrap.querySelectorAll("[data-cat-sub]").forEach((btn) => {
     btn.onclick = () => {
-      state.hairSub = state.hairSub === btn.dataset.hairSub ? "all" : btn.dataset.hairSub;
-      renderHairSubStrip();
+      state.catSub = state.catSub === btn.dataset.catSub ? "all" : btn.dataset.catSub;
+      renderCatSubStrip();
       renderProducts();
     };
   });
@@ -417,11 +492,11 @@ function renderStickyCatBar() {
   bar.querySelectorAll("[data-scat]").forEach((btn) => {
     btn.onclick = () => {
       state.category = btn.dataset.scat;
-      state.hairSub = "all";
+      state.catSub = "all";
       if (state.view !== "explore") switchView("explore");
       renderStickyCatBar();
       renderVisualCategories();
-      renderHairSubStrip();
+      renderCatSubStrip();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -446,10 +521,10 @@ function renderVisualCategories() {
   grid.querySelectorAll("[data-cat]").forEach((el) => {
     el.onclick = () => {
       state.category = el.dataset.cat;
-      state.hairSub = "all";
+      state.catSub = "all";
       renderStickyCatBar();
       renderVisualCategories();
-      renderHairSubStrip();
+      renderCatSubStrip();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -470,6 +545,7 @@ function renderBrandStrip() {
     btn.onclick = () => {
       state.brand = state.brand === btn.dataset.brand ? "all" : btn.dataset.brand;
       renderBrandStrip();
+      renderDiscoveryTabs();
       renderProducts();
     };
   });
@@ -593,10 +669,10 @@ function renderProducts() {
     grid.querySelectorAll("[data-focus-cat]").forEach((btn) => {
       btn.onclick = () => {
         state.category = btn.dataset.focusCat;
-        state.hairSub = "all";
+        state.catSub = "all";
         renderStickyCatBar();
         renderVisualCategories();
-        renderHairSubStrip();
+        renderCatSubStrip();
         renderProducts();
         document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
       };
@@ -758,6 +834,15 @@ function openModal(id) {
         <button class="btn-dark" id="modalSaveBtn">${saved ? "♥ Saved to Shelf" : "♡ Save to My Shelf"}</button>
         <button class="btn-outline" id="modalCompareBtn">${state.compare.includes(p.id) ? "Comparing ✓" : "+ Compare"}</button>
       </div>
+      <div class="shop-links-wrap">
+        <div class="shop-links-label">Shop &amp; Check Live Price</div>
+        <div class="shop-links-row">
+          <a class="shop-link-btn" href="https://www.sephora.com/search?keyword=${encodeURIComponent(p.brand + " " + p.name)}" target="_blank" rel="noopener noreferrer">Sephora ↗</a>
+          <a class="shop-link-btn" href="https://www.nordstrom.com/sr?keyword=${encodeURIComponent(p.brand + " " + p.name)}" target="_blank" rel="noopener noreferrer">Nordstrom ↗</a>
+          <a class="shop-link-btn" href="https://www.ulta.com/search?search=${encodeURIComponent(p.brand + " " + p.name)}" target="_blank" rel="noopener noreferrer">Ulta ↗</a>
+          <a class="shop-link-btn" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(p.brand + " " + p.name)}" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a>
+        </div>
+      </div>
     </div>
   `;
 
@@ -805,7 +890,8 @@ function openModal(id) {
 
 function resetAllFilters(shouldRender = true) {
   state.category = "all";
-  state.hairSub = "all";
+  state.catSub = "all";
+  state.priceTier = "all";
   state.edition = "all";
   state.regionQuick = "all";
   state.brand = "all";
@@ -819,9 +905,11 @@ function resetAllFilters(shouldRender = true) {
   renderStickyCatBar();
   renderMoods();
   renderVisualCategories();
-  renderHairSubStrip();
+  renderCatSubStrip();
+  renderPriceTierRow();
   renderRegionStrip();
   renderBrandStrip();
+  renderDiscoveryTabs();
   if (shouldRender) renderProducts();
 }
 
@@ -860,9 +948,18 @@ function init() {
   renderStickyCatBar();
   renderMoods();
   renderVisualCategories();
+  renderPriceTierRow();
   renderRegionStrip();
   renderBrandStrip();
+  renderDiscoveryTabs();
   renderProducts();
+
+  document.querySelectorAll(".discovery-tab").forEach((tab) => {
+    tab.onclick = () => {
+      state.discoveryTab = tab.dataset.dtab;
+      renderDiscoveryTabs();
+    };
+  });
 
   document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => { switchView(b.dataset.view); renderStickyCatBar(); });
   document.getElementById("brandHome").onclick = () => { switchView("explore"); renderStickyCatBar(); };
@@ -873,8 +970,10 @@ function init() {
       document.querySelectorAll(".layout-btn").forEach((x) => x.classList.toggle("active", x.dataset.layout === state.layout));
       if (state.layout === "grouped" && state.category !== "all") {
         state.category = "all";
+        state.catSub = "all";
         renderStickyCatBar();
         renderVisualCategories();
+        renderCatSubStrip();
       }
       renderProducts();
     };
@@ -891,16 +990,18 @@ function init() {
   const cta2026 = document.getElementById("cta2026");
   if (cta2026) cta2026.onclick = () => { resetAllFilters(false); state.year = "2026"; syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   const ctaHair = document.getElementById("ctaHair");
-  if (ctaHair) ctaHair.onclick = () => { resetAllFilters(false); state.category = "hair-tools"; renderStickyCatBar(); renderVisualCategories(); renderHairSubStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
-  document.getElementById("ctaMedik8").onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; renderMoods(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  if (ctaHair) ctaHair.onclick = () => { resetAllFilters(false); state.category = "hair-tools"; renderStickyCatBar(); renderVisualCategories(); renderCatSubStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  document.getElementById("ctaMedik8").onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; state.discoveryTab = "mood"; renderMoods(); renderDiscoveryTabs(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   const ctaMerit = document.getElementById("ctaMerit");
-  if (ctaMerit) ctaMerit.onclick = () => { resetAllFilters(false); state.brand = "MERIT"; renderBrandStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  if (ctaMerit) ctaMerit.onclick = () => { resetAllFilters(false); state.brand = "MERIT"; state.discoveryTab = "brands"; renderBrandStrip(); renderDiscoveryTabs(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.getElementById("ctaKbeauty").onclick = () => { resetAllFilters(false); state.attributes.add("kBeauty"); syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.querySelectorAll("[data-quick-mood]").forEach((tile) => {
     tile.onclick = () => {
       resetAllFilters(false);
       state.mood = tile.dataset.quickMood;
+      state.discoveryTab = "mood";
       renderMoods();
+      renderDiscoveryTabs();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" });
     };

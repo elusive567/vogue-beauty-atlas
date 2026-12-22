@@ -1123,6 +1123,154 @@ button, input, select { font: inherit; color: inherit; }
   border-color: var(--ink);
 }
 
+/* === Compact Tabbed Discovery Card === */
+.discovery-card {
+  margin: 14px 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.discovery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.discovery-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.discovery-tab {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+.discovery-tab:hover {
+  border-color: var(--ink);
+}
+.discovery-tab.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.discovery-tab .dtab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+  display: inline-block;
+}
+.discovery-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.discovery-panel {
+  display: none;
+}
+.discovery-panel.active {
+  display: block;
+}
+.discovery-panel .mood-grid {
+  margin-bottom: 0;
+}
+
+/* === Price-Tier Quick Filter Row === */
+.price-tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.price-tier-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-right: 4px;
+}
+.price-pill {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.price-pill:hover {
+  border-color: var(--ink);
+}
+.price-pill.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.price-pill span {
+  opacity: 0.72;
+  font-weight: 500;
+}
+
+/* === Modal Shop / Live Price Links === */
+.shop-links-wrap {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.shop-links-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.shop-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.shop-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.14s ease;
+}
+.shop-link-btn:hover {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; }
   .visual-cat-grid { grid-template-columns: repeat(2, 1fr); }

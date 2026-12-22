@@ -108,38 +108,40 @@
       </div>
       <div class="visual-cat-grid" id="visualCatGrid"></div>
 
-      <!-- Fun Mood Matcher (Balanced 3x2 grid) -->
-      <div class="block-head" style="margin-top:16px;">
-        <div>
-          <h2>Pick Your Beauty Mood</h2>
-          <p>Or jump straight into a curated Vogue vibe in one tap.</p>
+      <!-- Compact Tabbed Discovery Bar (Mood · Region · Top Brands) -->
+      <div class="discovery-card" id="discoveryCard">
+        <div class="discovery-head">
+          <div class="discovery-tabs" role="tablist" aria-label="Quick discovery shortcuts">
+            <button type="button" class="discovery-tab active" data-dtab="mood" role="tab" aria-selected="true">✨ By Mood</button>
+            <button type="button" class="discovery-tab" data-dtab="region" role="tab" aria-selected="false">🌍 By Vogue Region</button>
+            <button type="button" class="discovery-tab" data-dtab="brands" role="tab" aria-selected="false">🏷️ Top Brands</button>
+          </div>
+          <span class="discovery-sub">Quick-filter the 235-product edit by vibe, edition, or cult brand</span>
+        </div>
+        <div class="discovery-panel active" data-dpanel="mood">
+          <div class="mood-grid" id="moodGrid"></div>
+        </div>
+        <div class="discovery-panel" data-dpanel="region">
+          <div class="pill-wrap" id="regionStrip" style="margin-bottom:0;"></div>
+        </div>
+        <div class="discovery-panel" data-dpanel="brands">
+          <div class="pill-wrap" id="brandStrip" style="margin-bottom:0;"></div>
         </div>
       </div>
-      <div class="mood-grid" id="moodGrid"></div>
-
-      <!-- Regional Vogue Quick Strip -->
-      <div class="block-head" style="margin-top:16px;">
-        <div>
-          <h2>Filter by Vogue Region &amp; Brands</h2>
-          <p>Filter by British, American, Singapore, Australian, European, or K-Beauty edits, or tap an iconic brand.</p>
-        </div>
-      </div>
-      <div class="pill-wrap" id="regionStrip"></div>
-      <div class="pill-wrap" id="brandStrip"></div>
 
       <!-- Search + Filters -->
       <div class="toolbar" id="catalogAnchor">
         <div class="toolbar-row">
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
-            <input type="search" id="searchInput" placeholder="Search 235 products, shampoos, oils, brands..." />
+            <input type="search" id="searchInput" placeholder="Search 235 products, mascaras, liners, shampoos, brands..." />
           </div>
           <select class="select-pill" id="editionSelect"></select>
           <select class="select-pill" id="yearSelect">
             <option value="all">2023–2026 (All Recent)</option>
             <option value="2026">2026 Only (121)</option>
-            <option value="2025">2025 Only (88)</option>
-            <option value="2024">2024 Only (19)</option>
+            <option value="2025">2025 Only (93)</option>
+            <option value="2024">2024 Only (20)</option>
             <option value="2023">2023 Only (1)</option>
           </select>
           <select class="select-pill" id="skinSelect"></select>
@@ -152,12 +154,14 @@
           </select>
         </div>
 
+        <div class="price-tier-row" id="priceTierRow" aria-label="Filter by price tier"></div>
+
         <div class="attr-row" id="attrRow">
           <button class="reset-link" id="resetFiltersBtn" type="button">Reset all filters</button>
         </div>
       </div>
 
-      <div class="pill-wrap" id="hairSubStrip" style="display:none;margin-bottom:10px;"></div>
+      <div class="pill-wrap" id="catSubStrip" style="display:none;margin-bottom:10px;"></div>
 
       <div class="results-bar">
         <div class="results-left">
