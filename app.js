@@ -26,6 +26,7 @@ const state = {
   year: "all",
   priceTier: "all",
   skinType: "All",
+  concern: "all",
   sort: "newest",
   layout: "grouped",
   brandsExpanded: false,
@@ -37,6 +38,23 @@ const state = {
   shelf: new Set(JSON.parse(localStorage.getItem(STORAGE_SHELF) || "[]")),
   compare: JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "[]").slice(0, 3)
 };
+
+const CONCERN_FILTERS = [
+  { id: "all", label: "All Concerns", fn: () => true },
+  { id: "brightening", label: "✨ Brightening & Dark Spots", fn: (p) => /vitamin c|bright|dark spot|glow|radiance|txa|tranexamic|niacinamide|ferulic|viniferine|azelaic|pigment|illuminat/i.test(concernText(p)) },
+  { id: "anti-aging", label: "⏳ Fine Lines & Firming", fn: (p) => /retinol|retinal|peptide|collagen|firm|anti-aging|wrinkle|mature|lift|egf|led|microcurrent|pdrn|exosome/i.test(concernText(p)) },
+  { id: "hydration", label: "💧 Hydration & Barrier Repair", fn: (p) => /barrier|ceramide|hyaluronic|hydrat|moisture|squalane|dry|panthenol|ectoin|b5|cica|rich cream|balm/i.test(concernText(p)) },
+  { id: "acne-pores", label: "🫧 Acne, Pores & Oil Control", fn: (p) => /blemish|acne|pore|salicylic|bha|oily|clay|clarif|azelaic|exfoliat|mattif|blurring/i.test(concernText(p)) },
+  { id: "redness", label: "🌿 Redness & Sensitive Skin", fn: (p) => /redness|sooth|calm|centella|cica|heartleaf|aloe|rosacea|sensitive|fragrance-free|color-correcting/i.test(concernText(p)) && p.attributes.sensitiveSafe },
+  { id: "dewy-glow", label: "🪞 Glass Skin & Dewy Finish", fn: (p) => /glass skin|dewy|luminous|radiant|gloss|sheer|plump|wet-shine|skin tint|flawless filter/i.test(concernText(p)) },
+  { id: "hair-repair", label: "💆‍♀️ Hair Repair, Frizz & Shine", fn: (p) => p.category === "hair-tools" && /hair|scalp|frizz|shine|bond|curl|gloss|shampoo|conditioner|masque|oil|airwrap/i.test(concernText(p)) },
+  { id: "eye-lash-brow", label: "👁️ Lashes, Brows & Eye Area", fn: (p) => p.category === "lip-eye" && /eye|lash|mascara|liner|kajal|khôl|brow|sourcils/i.test(concernText(p)) }
+];
+
+function concernText(p) {
+  const acts = (p.keyActives || []).map((a) => `${a.name} ${a.benefit}`).join(" ");
+  return `${p.name} ${p.routineStep} ${p.texture} ${p.vogueNote} ${(p.skinTypes || []).join(" ")} ${acts}`;
+}
 
 const PRICE_TIERS = [
   { id: "all", label: "All Prices", sub: "" },
@@ -323,12 +341,14 @@ function getFiltered() {
   const regObj = QUICK_REGIONS.find((r) => r.id === state.regionQuick);
   const subList = CATEGORY_SUBS[state.category];
   const catSubObj = subList ? subList.find((s) => s.id === state.catSub) : null;
+  const concernObj = CONCERN_FILTERS.find((c) => c.id === state.concern);
 
   let list = PRODUCTS.filter((p) => {
     if (moodObj && !moodObj.filter(p)) return false;
     if (regObj && !regObj.fn(p)) return false;
     if (state.category !== "all" && p.category !== state.category) return false;
     if (catSubObj && !catSubObj.fn(p)) return false;
+    if (concernObj && !concernObj.fn(p)) return false;
     if (state.priceTier !== "all" && p.priceTier !== state.priceTier) return false;
     if (state.edition !== "all" && !p.editions.includes(state.edition)) return false;
     if (state.brand !== "all" && p.brand !== state.brand) return false;
@@ -804,11 +824,176 @@ function renderCompare() {
   `;
 }
 
+const EXACT_SPECS = {
+  "bader-rich-cream": { size: "50 ml / 1.7 oz", finish: "Rich Velvet Cream" },
+  "lamer-creme-de-la-mer": { size: "30 ml / 1 oz", finish: "Ultra-Rich Balm Cream" },
+  "chanel-sublimage-creme": { size: "50 g / 1.7 oz", finish: "Luminous Satin Cream" },
+  "skinceuticals-ce-ferulic": { size: "30 ml / 1 oz", finish: "Fast-Absorbing Liquid" },
+  "caudalie-vinoperfect": { size: "30 ml / 1 oz", finish: "Milky Radiant Serum" },
+  "medik8-crystal-retinal": { size: "30 ml / 1 oz", finish: "Silky Cream-Serum" },
+  "medik8-liquid-peptides-mp": { size: "30 ml / 1 oz", finish: "Weightless Gel-Serum" },
+  "supergoop-unseen-spf": { size: "50 ml / 1.7 oz", finish: "Invisible Velvety Matte" },
+  "bioderma-sensibio-h2o": { size: "500 ml / 16.9 oz", finish: "Fresh Micellar Water" },
+  "embryolisse-lait-creme": { size: "75 ml / 2.54 oz", finish: "Satin Primer-Cream" },
+  "elemis-pro-collagen-balm": { size: "100 g / 3.5 oz", finish: "Melting Oil-Balm" },
+  "olaplex-no4-shampoo": { size: "250 ml / 8.5 oz", finish: "Rich Bond-Building Lather" },
+  "k18-leave-in-mask": { size: "50 ml / 1.7 oz", finish: "Weightless Leave-In Cream" },
+  "kerastase-elixir-ultime": { size: "75 ml / 2.5 oz", finish: "High-Gloss Hair Oil" },
+  "dyson-airwrap-id": { size: "Full Multi-Styler Kit", finish: "Smooth Blowout & Curls" },
+  "merit-flush-balm": { size: "9 g / 0.31 oz", finish: "Sheer Dewy Cream", heroShade: "Cheeky / Beverly Hills" },
+  "merit-minimalist": { size: "6.5 g / 0.23 oz", finish: "Natural Satin Stick", heroShade: "Bisque / Linen" },
+  "merit-signature-lip": { size: "3 g / 0.1 oz", finish: "Lightweight Satin", heroShade: "Baby / L'Avenue" },
+  "merit-shade-slick": { size: "7 ml / 0.23 oz", finish: "Cushiony Gloss Oil", heroShade: "Marrakech / Taupe" },
+  "dior-lip-glow-oil": { size: "6 ml / 0.2 oz", finish: "Mirror-Shine Lip Oil", heroShade: "001 Pink / Rosewood" },
+  "rhode-peptide-lip-tint": { size: "10 ml / 0.3 oz", finish: "Glazed Sheer Gloss", heroShade: "Ribbon / Espresso" },
+  "summer-fridays-lip-balm": { size: "15 g / 0.5 oz", finish: "Sheer Buttery Shine", heroShade: "Pink Sugar / Brown Sugar" },
+  "clinique-almost-lipstick": { size: "1.9 g / 0.06 oz", finish: "Sheer Glossy Balm", heroShade: "Black Honey" },
+  "ysl-loveshine-lipstick": { size: "3.2 g / 0.11 oz", finish: "Wet-Shine Oil Stick", heroShade: "44 Nude Lavallière" },
+  "rare-soft-pinch-blush": { size: "7.5 ml / 0.25 oz", finish: "Radiant Weightless Liquid", heroShade: "Happy / Hope" },
+  "armani-luminous-silk": { size: "30 ml / 1 oz", finish: "Lit-From-Within Satin", heroShade: "3.75 / 5.5" },
+  "ct-hollywood-flawless": { size: "30 ml / 1 oz", finish: "Soft-Focus Glass Glow", heroShade: "3 Fair / 4 Medium" },
+  "nars-laguna-bronzer": { size: "8 g / 0.28 oz", finish: "Silky Golden-Matte", heroShade: "Laguna 02" },
+  "vb-satin-kajal": { size: "1.2 g / 0.04 oz", finish: "Creamy Waterproof Satin", heroShade: "Cocoa / Cinnamon" },
+  "westman-eye-want-you": { size: "8.5 ml / 0.28 oz", finish: "Plush Clean Definition", heroShade: "Clean Le Brun / Black" },
+  "dior-diorshow-overcurl": { size: "6 g / 0.21 oz", finish: "24H Waterproof Curl", heroShade: "090 Black / 694 Brown" },
+  "ct-pillow-talk-mascara": { size: "10 ml / 0.33 oz", finish: "Lifted Push-Up Volume", heroShade: "Dream Pop / Super Black" },
+  "tarte-tartelette-tubing": { size: "8 ml / 0.27 oz", finish: "Smudge-Proof Tubing", heroShade: "Brown / Black" },
+  "maybelline-sky-high": { size: "7.2 ml / 0.24 oz", finish: "Weightless Lengthening", heroShade: "Very Black / True Brown" },
+  "chanel-le-crayon-khol": { size: "1.4 g / 0.05 oz", finish: "Soft Semi-Matte Kohl", heroShade: "69 Clair / 61 Noir" },
+  "ud-247-glide-on": { size: "1.2 g / 0.04 oz", finish: "Waterproof Gel-Pencil", heroShade: "Zero / Yeyo / Whiskey" },
+  "glossier-no1-pencil": { size: "1.2 g / 0.04 oz", finish: "Demi-Matte Long-Wear", heroShade: "Ink / Pure White" },
+  "chantecaille-eye-kajal": { size: "1.1 g / 0.04 oz", finish: "Velvety Brightening Kajal", heroShade: "Nude" },
+  "jillian-dempsey-khol": { size: "1.1 g / 0.04 oz", finish: "Clean Waterproof Kohl", heroShade: "Jet Black / FTA White" },
+  "chanel-stylo-sourcils-hp": { size: "0.06 g / 0.002 oz", finish: "Waterproof Micro-Stroke", heroShade: "156 Brun Clair" },
+  "ct-legendary-brows": { size: "1.15 g / 0.04 oz", finish: "Tinted Feathered Hold", heroShade: "Soft Brown / Dark Brown" },
+  "abh-brow-freeze-gel": { size: "7 ml / 0.24 oz", finish: "Clear Glossy Lamination", heroShade: "Clear" },
+  "nyx-micro-brow-pencil": { size: "0.09 g / 0.003 oz", finish: "Natural Matte Micro-Tip", heroShade: "Taupe / Ash Brown" },
+  "abh-dipbrow-pomade": { size: "4 g / 0.14 oz", finish: "Waterproof Matte Pomade", heroShade: "Medium Brown / Soft Brown" }
+};
+
+function getProductSpecs(p) {
+  const exact = EXACT_SPECS[p.id] || {};
+  let size = exact.size;
+  if (!size) {
+    const step = (p.routineStep + " " + p.name).toLowerCase();
+    if (p.category === "cleansers") size = /balm|powder|microfoliant/i.test(step) ? "75–100 g Full Size" : "150–200 ml Full Size";
+    else if (p.category === "toners") size = /pad/i.test(step) ? "60–70 Pads" : "150–200 ml Full Size";
+    else if (p.category === "serums") size = "30 ml / 1 oz";
+    else if (p.category === "moisturizers") size = "50 ml / 1.7 oz";
+    else if (p.category === "spf") size = /stick/i.test(step) ? "18–20 g Stick" : /body/i.test(step) ? "150 ml / 5 oz" : "50 ml / 1.7 oz";
+    else if (p.category === "masks") size = /patch|eye|gel/i.test(step) ? "30 Pairs / Pack" : /sheet/i.test(step) ? "Single / 4-Pack" : "50–75 ml Jar";
+    else if (p.category === "lip-eye") size = /mascara/i.test(step) ? "8–10 ml Full Size" : /liner|kajal|pencil/i.test(step) ? "1.1–1.4 g Pencil" : /brow/i.test(step) ? "Full Size" : /eye/i.test(step) ? "15 ml / 0.5 oz" : "Full Size";
+    else if (p.category === "makeup") size = /foundation|tint|drop|filter/i.test(step) ? "30 ml / 1 oz" : /spray|mist/i.test(step) ? "100 ml / 3.4 oz" : "Full Size";
+    else if (p.category === "hair-tools") size = /led|device|styler|mask.*led|bear|booster/i.test(step) ? "Full Device Kit" : /shampoo|conditioner/i.test(step) ? "250 ml / 8.5 oz" : /mask|masque/i.test(step) ? "150–200 ml Jar" : /oil|serum|tonic/i.test(step) ? "50–100 ml Full Size" : "Full Size";
+    else size = "Full Size";
+  }
+
+  let finish = exact.finish;
+  if (!finish) {
+    const t = `${p.texture} ${p.routineStep}`.toLowerCase();
+    if (/waterproof/i.test(t)) finish = "Waterproof Long-Wear";
+    else if (/tubing/i.test(t)) finish = "Smudge-Proof Tubing";
+    else if (/matte|blur/i.test(t)) finish = "Soft-Matte";
+    else if (/dewy|glass|gloss|radiant|luminous|glow/i.test(t)) finish = "Dewy & Radiant";
+    else if (/satin|velvet/i.test(t)) finish = "Natural Satin";
+    else if (/gel/i.test(t)) finish = "Lightweight Gel";
+    else if (/oil|balm/i.test(t)) finish = "Nourishing Oil-Balm";
+    else if (/cream|rich/i.test(t)) finish = "Cushiony Cream";
+    else finish = p.texture.split(",")[0].slice(0, 26);
+  }
+
+  return { size, finish, heroShade: exact.heroShade || null };
+}
+
+function getVerdict(p) {
+  const t = concernText(p).toLowerCase();
+  const skins = p.skinTypes.includes("All") ? "most skin types" : p.skinTypes.slice(0, 3).join(", ").toLowerCase() + " skin";
+  let bestFor = "";
+  if (p.category === "hair-tools") {
+    bestFor = /device|led|airwrap|bear|booster/i.test(t)
+      ? `At-home salon results if you want clinically backed tech without booking appointments.`
+      : `Upgrading hair shine, softness, and manageability with a Vogue-tested ${p.routineStep.replace(/^Hair — /i, "").toLowerCase()}.`;
+  } else if (/mascara|liner|brow|lipstick|blush|foundation|bronzer|concealer|powder/i.test(t)) {
+    bestFor = `Effortless editorial polish on ${skins}—especially if you want ${p.texture.toLowerCase()}.`;
+  } else {
+    const act = p.keyActives[0]?.name || "targeted actives";
+    bestFor = `Targeting ${skins} with ${act} in a ${p.texture.toLowerCase()}.`;
+  }
+
+  let skipIf = "";
+  if (/waterproof/i.test(t)) {
+    skipIf = "You hate using a bi-phase or oil cleanser at night—this waterproof formula won't budge with plain water.";
+  } else if (/retinol|retinal/i.test(t)) {
+    skipIf = "You're pregnant, nursing, or skip daily SPF—start 2 nights/week if you're new to vitamin A.";
+  } else if (p.priceUsd >= 120) {
+    skipIf = `You're shopping on a strict budget—at $${p.priceUsd}, this is a luxury splurge with strong mid-range alternatives in the catalog.`;
+  } else if (!p.attributes.fragranceFree) {
+    skipIf = "You have fragrance-reactive skin or prefer 100% scent-free clinical formulas.";
+  } else if (/rich|balm|oil|ultra-rich|heavy/i.test(t) && !/cleans/i.test(p.category)) {
+    skipIf = "You have very oily skin and prefer an oil-free, featherlight matte gel.";
+  } else if (/matte|clay|salicylic|bha|exfoliat/i.test(t)) {
+    skipIf = "Your skin barrier is currently dry, flaky, or over-exfoliated.";
+  } else if (!p.attributes.vegan) {
+    skipIf = "You shop strictly 100% vegan formulas (contains beeswax, lanolin, or non-vegan derivatives).";
+  } else {
+    skipIf = "You already have a staple in this exact routine step and want to keep a minimal 3-step shelf.";
+  }
+
+  return { bestFor, skipIf };
+}
+
+function getPairings(p) {
+  const stepText = `${p.routineStep} ${p.name}`.toLowerCase();
+  let targetCats = [];
+  if (p.category === "cleansers") targetCats = ["toners", "serums", "moisturizers"];
+  else if (p.category === "toners") targetCats = ["serums", "moisturizers", "spf"];
+  else if (p.category === "serums") targetCats = ["moisturizers", "spf", "lip-eye"];
+  else if (p.category === "moisturizers") targetCats = ["spf", "serums", "cleansers"];
+  else if (p.category === "spf") targetCats = ["serums", "makeup", "cleansers"];
+  else if (p.category === "masks") targetCats = ["toners", "serums", "moisturizers"];
+  else if (p.category === "makeup") targetCats = ["lip-eye", "spf", "cleansers"];
+  else if (p.category === "lip-eye") {
+    targetCats = /mascara|liner|brow/i.test(stepText) ? ["makeup", "cleansers", "lip-eye"] : ["serums", "moisturizers", "makeup"];
+  } else if (p.category === "hair-tools") {
+    targetCats = ["hair-tools", "hair-tools", "hair-tools"];
+  }
+
+  const picks = [];
+  const used = new Set([p.id]);
+  for (let i = 0; i < targetCats.length; i++) {
+    const cat = targetCats[i];
+    const pool = PRODUCTS.filter((cand) => {
+      if (used.has(cand.id) || cand.category !== cat) return false;
+      if (p.category === "hair-tools" && cand.routineStep === p.routineStep) return false;
+      if (p.category === "lip-eye" && cat === "lip-eye" && cand.routineStep === p.routineStep) return false;
+      return true;
+    });
+    if (!pool.length) continue;
+    pool.sort((a, b) => {
+      const score = (x) =>
+        (x.attributes.kBeauty === p.attributes.kBeauty ? 2 : 0) +
+        (x.attributes.vegan === p.attributes.vegan ? 1 : 0) +
+        (x.year === 2026 ? 2 : 0) +
+        (x.priceTier === p.priceTier ? 1 : 0);
+      return score(b) - score(a);
+    });
+    const pick = pool[(p.id.length + i * 3) % Math.min(pool.length, 6)];
+    if (pick) {
+      used.add(pick.id);
+      picks.push(pick);
+    }
+  }
+  return picks;
+}
+
 function openModal(id) {
   const p = PRODUCTS.find((x) => x.id === id);
   if (!p) return;
   const saved = state.shelf.has(p.id);
   const modal = document.getElementById("productModal");
+  const specs = getProductSpecs(p);
+  const verdict = getVerdict(p);
+  const pairings = getPairings(p);
 
   document.getElementById("modalTop").innerHTML = `
     <button class="modal-close" id="closeModalBtn">×</button>
@@ -823,10 +1008,15 @@ function openModal(id) {
       <div style="font-size:0.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;">${p.brand} · ${p.origin}</div>
       <h2 style="font-family:var(--font-serif);font-size:1.85rem;line-height:1.12;">${p.name}</h2>
       <p style="font-size:0.88rem;color:var(--muted);">${p.vogueNote}</p>
+      <div class="modal-spec-row">
+        <span class="spec-pill"><span class="spec-k">Size</span> ${specs.size}</span>
+        <span class="spec-pill"><span class="spec-k">Finish</span> ${specs.finish}</span>
+        ${specs.heroShade ? `<span class="spec-pill"><span class="shade-dot" style="background:${p.pack.swatch};"></span><span class="spec-k">Hero Shade</span> ${specs.heroShade}</span>` : ""}
+      </div>
       <div style="margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:2px;">
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span style="font-size:1.25rem;font-weight:700;">$${p.priceUsd}</span>
-          <span style="font-size:0.82rem;color:var(--muted);">(${p.priceTier} · ${p.routineStep})</span>
+          <span style="font-size:0.82rem;color:var(--muted);">(${p.priceTier} · ${specs.size} · ${p.routineStep})</span>
         </div>
         <div style="font-size:0.72rem;color:var(--muted);">US retail guide (Sephora / Ulta / Nordstrom / brand-official full size); prices vary by size &amp; retailer.</div>
       </div>
@@ -847,6 +1037,16 @@ function openModal(id) {
   `;
 
   document.getElementById("modalBody").innerHTML = `
+    <div class="verdict-grid">
+      <div class="verdict-box best">
+        <div class="verdict-title">✓ Best For</div>
+        <div>${verdict.bestFor}</div>
+      </div>
+      <div class="verdict-box skip">
+        <div class="verdict-title">✕ Skip If</div>
+        <div>${verdict.skipIf}</div>
+      </div>
+    </div>
     <div>
       <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px;">Formula &amp; Ethics Profile</div>
       <div class="attr-grid">
@@ -870,6 +1070,21 @@ function openModal(id) {
       <div class="active-row"><strong>Featured In:</strong><br/>${p.editions.map((eid) => `${getEd(eid)?.flag} ${getEd(eid)?.name}`).join(" · ")}</div>
     </div>
     <div class="editor-tip"><strong>Editor Application Tip:</strong> ${p.editorTip}</div>
+    ${pairings.length ? `
+      <div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px;">Pairs Well With (Complete Your Vogue Routine)</div>
+        <div class="pairs-grid">
+          ${pairings.map((pr) => `
+            <button type="button" class="pair-card" data-open-pair="${pr.id}">
+              <span class="pair-step">${getCat(pr.category)?.label || pr.category}</span>
+              <span class="pair-brand">${pr.brand}</span>
+              <span class="pair-name">${pr.name}</span>
+              <span class="pair-meta">$${pr.priceUsd} <span>View →</span></span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
   `;
 
   modal.classList.add("open");
@@ -886,6 +1101,9 @@ function openModal(id) {
     persist(); openModal(p.id);
     if (state.view === "explore") renderProducts();
   };
+  document.querySelectorAll("[data-open-pair]").forEach((btn) => {
+    btn.onclick = () => openModal(btn.dataset.openPair);
+  });
 }
 
 function resetAllFilters(shouldRender = true) {
@@ -898,6 +1116,7 @@ function resetAllFilters(shouldRender = true) {
   state.mood = null;
   state.year = "all";
   state.skinType = "All";
+  state.concern = "all";
   state.sort = "newest";
   state.search = "";
   state.attributes.clear();
@@ -917,6 +1136,8 @@ function syncControls() {
   document.getElementById("editionSelect").value = state.edition;
   document.getElementById("yearSelect").value = state.year;
   document.getElementById("skinSelect").value = state.skinType;
+  const cs = document.getElementById("concernSelect");
+  if (cs) cs.value = state.concern;
   document.getElementById("sortSelect").value = state.sort;
   document.getElementById("searchInput").value = state.search;
   document.querySelectorAll(".attr-chip").forEach((c) => c.classList.toggle("active", state.attributes.has(c.dataset.attr)));
@@ -928,6 +1149,14 @@ function init() {
   document.getElementById("editionSelect").innerHTML = `<option value="all">All 16 Vogue Editions</option>` +
     VOGUE_EDITIONS.map((e) => `<option value="${e.id}">${e.flag} ${e.name}</option>`).join("");
   document.getElementById("skinSelect").innerHTML = SKIN_TYPES.map((s) => `<option value="${s}">${s === "All" ? "All Skin Types" : s}</option>`).join("");
+  const concernSel = document.getElementById("concernSelect");
+  if (concernSel) {
+    concernSel.innerHTML = CONCERN_FILTERS.map((c) => {
+      const n = c.id === "all" ? PRODUCTS.length : PRODUCTS.filter(c.fn).length;
+      return `<option value="${c.id}">${c.label}${c.id === "all" ? "" : ` (${n})`}</option>`;
+    }).join("");
+    concernSel.onchange = (e) => { state.concern = e.target.value; renderProducts(); };
+  }
 
   const attrRow = document.getElementById("attrRow");
   const resetBtn = document.getElementById("resetFiltersBtn");
