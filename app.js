@@ -28,12 +28,22 @@ const state = {
   sort: "newest",
   layout: "grouped",
   brandsExpanded: false,
+  hairSub: "all",
   search: "",
   attributes: new Set(),
   region: "all",
   shelf: new Set(JSON.parse(localStorage.getItem(STORAGE_SHELF) || "[]")),
   compare: JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "[]").slice(0, 3)
 };
+
+const HAIR_SUBS = [
+  { id: "all", label: "All Hair, Body & Tech", fn: () => true },
+  { id: "shampoo", label: "🧴 Shampoos", fn: (p) => /shampoo/i.test(p.routineStep) || /shampoo/i.test(p.name) },
+  { id: "conditioner", label: "💧 Conditioners", fn: (p) => /conditioner/i.test(p.routineStep) || /conditioner/i.test(p.name) },
+  { id: "mask", label: "✨ Hair Masks", fn: (p) => /hair.*mask|hair repair/i.test(p.routineStep) || (/mask|masque/i.test(p.name) && !/led/i.test(p.name)) },
+  { id: "oil", label: "🌿 Hair Oils", fn: (p) => /hair.*oil/i.test(p.routineStep) },
+  { id: "other", label: "⚡ Scalp, Body & Tech", fn: (p) => !/shampoo|conditioner|hair.*mask|hair repair|hair.*oil/i.test(p.routineStep) }
+];
 
 const QUICK_REGIONS = [
   { id: "all", label: "All Regions", fn: () => true },
@@ -90,7 +100,11 @@ const BRAND_ABBR = {
   "Rare Beauty": "RARE",
   "Sisley-Paris": "SISLEY",
   "Glow Recipe": "GLOW REC.",
-  "Olive Young": "OLIVE Y."
+  "Olive Young": "OLIVE Y.",
+  "Fable & Mane": "FABLE&M.",
+  "Bread Beauty Supply": "BREAD",
+  "Living Proof": "LIVING P.",
+  "Maria Nila": "M. NILA"
 };
 
 function shortBrandLabel(brand) {
@@ -265,11 +279,13 @@ function getFiltered() {
   const q = state.search.trim().toLowerCase();
   const moodObj = state.mood ? MOOD_EDITS.find((m) => m.id === state.mood) : null;
   const regObj = QUICK_REGIONS.find((r) => r.id === state.regionQuick);
+  const hairSubObj = state.category === "hair-tools" ? HAIR_SUBS.find((h) => h.id === state.hairSub) : null;
 
   let list = PRODUCTS.filter((p) => {
     if (moodObj && !moodObj.filter(p)) return false;
     if (regObj && !regObj.fn(p)) return false;
     if (state.category !== "all" && p.category !== state.category) return false;
+    if (hairSubObj && !hairSubObj.fn(p)) return false;
     if (state.edition !== "all" && !p.editions.includes(state.edition)) return false;
     if (state.brand !== "all" && p.brand !== state.brand) return false;
     if (state.year !== "all" && String(p.year) !== state.year) return false;
@@ -351,20 +367,47 @@ function renderMoods() {
   });
 }
 
+const STICKY_SHORT = { all: "All Picks", toners: "Toners", serums: "Serums", spf: "SPF", masks: "Masks", "hair-tools": "Hair & Tech" };
+
+function renderHairSubStrip() {
+  const wrap = document.getElementById("hairSubStrip");
+  if (!wrap) return;
+  if (state.category !== "hair-tools") {
+    wrap.style.display = "none";
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.style.display = "flex";
+  const hairItems = PRODUCTS.filter((p) => p.category === "hair-tools");
+  wrap.innerHTML = HAIR_SUBS.map((h) => {
+    const n = hairItems.filter(h.fn).length;
+    return `<button type="button" class="brand-pill ${state.hairSub === h.id ? "active" : ""}" data-hair-sub="${h.id}">${h.label} (${n})</button>`;
+  }).join("");
+  wrap.querySelectorAll("[data-hair-sub]").forEach((btn) => {
+    btn.onclick = () => {
+      state.hairSub = state.hairSub === btn.dataset.hairSub ? "all" : btn.dataset.hairSub;
+      renderHairSubStrip();
+      renderProducts();
+    };
+  });
+}
+
 function renderStickyCatBar() {
   const bar = document.getElementById("stickyCatBar");
   if (!bar) return;
   bar.innerHTML = `<div class="sticky-cat-inner">` + CATEGORIES.map((c) => {
     const count = c.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === c.id).length;
-    const label = c.id === "all" ? "All Picks" : c.label;
+    const label = STICKY_SHORT[c.id] || c.label;
     return `<button type="button" class="sticky-cat-pill ${state.category === c.id && state.view === "explore" ? "active" : ""}" data-scat="${c.id}">${label} <span class="sc-count">${count}</span></button>`;
   }).join("") + `</div>`;
   bar.querySelectorAll("[data-scat]").forEach((btn) => {
     btn.onclick = () => {
       state.category = btn.dataset.scat;
+      state.hairSub = "all";
       if (state.view !== "explore") switchView("explore");
       renderStickyCatBar();
       renderVisualCategories();
+      renderHairSubStrip();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -389,8 +432,10 @@ function renderVisualCategories() {
   grid.querySelectorAll("[data-cat]").forEach((el) => {
     el.onclick = () => {
       state.category = el.dataset.cat;
+      state.hairSub = "all";
       renderStickyCatBar();
       renderVisualCategories();
+      renderHairSubStrip();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -534,8 +579,10 @@ function renderProducts() {
     grid.querySelectorAll("[data-focus-cat]").forEach((btn) => {
       btn.onclick = () => {
         state.category = btn.dataset.focusCat;
+        state.hairSub = "all";
         renderStickyCatBar();
         renderVisualCategories();
+        renderHairSubStrip();
         renderProducts();
         document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
       };
@@ -741,6 +788,7 @@ function openModal(id) {
 
 function resetAllFilters(shouldRender = true) {
   state.category = "all";
+  state.hairSub = "all";
   state.edition = "all";
   state.regionQuick = "all";
   state.brand = "all";
@@ -754,6 +802,7 @@ function resetAllFilters(shouldRender = true) {
   renderStickyCatBar();
   renderMoods();
   renderVisualCategories();
+  renderHairSubStrip();
   renderRegionStrip();
   renderBrandStrip();
   if (shouldRender) renderProducts();
@@ -824,8 +873,11 @@ function init() {
   document.getElementById("ctaBrowse").onclick = () => document.getElementById("categoriesAnchor").scrollIntoView({ behavior: "smooth" });
   const cta2026 = document.getElementById("cta2026");
   if (cta2026) cta2026.onclick = () => { resetAllFilters(false); state.year = "2026"; syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  const ctaHair = document.getElementById("ctaHair");
+  if (ctaHair) ctaHair.onclick = () => { resetAllFilters(false); state.category = "hair-tools"; renderStickyCatBar(); renderVisualCategories(); renderHairSubStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.getElementById("ctaMedik8").onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; renderMoods(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
-  document.getElementById("ctaMerit").onclick = () => { resetAllFilters(false); state.brand = "MERIT"; renderBrandStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  const ctaMerit = document.getElementById("ctaMerit");
+  if (ctaMerit) ctaMerit.onclick = () => { resetAllFilters(false); state.brand = "MERIT"; renderBrandStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.getElementById("ctaKbeauty").onclick = () => { resetAllFilters(false); state.attributes.add("kBeauty"); syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.querySelectorAll("[data-quick-mood]").forEach((tile) => {
     tile.onclick = () => {
