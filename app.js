@@ -26,6 +26,8 @@ const state = {
   year: "all",
   skinType: "All",
   sort: "newest",
+  layout: "grouped",
+  brandsExpanded: false,
   search: "",
   attributes: new Set(),
   region: "all",
@@ -52,10 +54,55 @@ function persist() {
 const getEd = (id) => VOGUE_EDITIONS.find((e) => e.id === id);
 const getCat = (id) => CATEGORIES.find((c) => c.id === id);
 
+const BRAND_ABBR = {
+  "Augustinus Bader": "A. BADER",
+  "Victoria Beckham Beauty": "V. BECKHAM",
+  "Charlotte Tilbury": "C. TILBURY",
+  "Allies of Skin": "ALLIES",
+  "La Roche-Posay": "L.R.P.",
+  "Beauty of Joseon": "B.O.J.",
+  "Dr. Barbara Sturm": "DR. STURM",
+  "Mecca Cosmetica": "MECCA",
+  "Haus Labs by Lady Gaga": "HAUS LABS",
+  "One/Size by Patrick Starrr": "ONE/SIZE",
+  "Dr. LEVY Switzerland": "DR. LEVY",
+  "Westman Atelier": "WESTMAN",
+  "Summer Fridays": "S. FRIDAYS",
+  "SkinCeuticals": "SKINCEUT.",
+  "Paula's Choice": "P. CHOICE",
+  "Ultra Violette": "U. VIOLETTE",
+  "Giorgio Armani": "ARMANI",
+  "Pat McGrath Labs": "P. MCGRATH",
+  "Eau Thermale Avène": "AVÈNE",
+  "Clé de Peau Beauté": "CLÉ DE PEAU",
+  "Benefit Cosmetics": "BENEFIT",
+  "Naked Sundays": "N. SUNDAYS",
+  "The INKEY List": "INKEY LIST",
+  "The Ordinary": "ORDINARY",
+  "Ole Henriksen": "OLE H.",
+  "Trinny London": "TRINNY",
+  "KORA Organics": "KORA",
+  "Gucci Beauty": "GUCCI",
+  "Fenty Beauty": "FENTY",
+  "Shark Beauty": "SHARK",
+  "L'Oréal Paris": "L'ORÉAL",
+  "Lisa Eldridge": "L. ELDRIDGE",
+  "Rare Beauty": "RARE",
+  "Sisley-Paris": "SISLEY",
+  "Glow Recipe": "GLOW REC.",
+  "Olive Young": "OLIVE Y."
+};
+
+function shortBrandLabel(brand) {
+  if (BRAND_ABBR[brand]) return BRAND_ABBR[brand];
+  const up = brand.toUpperCase();
+  return up.length > 9 ? up.slice(0, 8) + "." : up;
+}
+
 // Bespoke glossy SVG packshot renderer — draws brand-accurate bottle/tube/compact/dropper/cushion silhouettes
 function renderPackSVG(p) {
   const { shape, c1, c2, swatch } = p.pack;
-  const brandShort = p.brand.length > 13 ? p.brand.slice(0, 12) + "…" : p.brand;
+  const brandShort = shortBrandLabel(p.brand);
   const id = `g_${p.id.replace(/[^a-z0-9]/gi, "")}`;
   const darkLabel = isLightColor(c1) ? "#26221f" : "#ffffff";
 
@@ -66,8 +113,8 @@ function renderPackSVG(p) {
       <rect x="57" y="34" width="36" height="12" rx="3" fill="${c2}" opacity="0.9"/>
       <path d="M59 46 L91 46 L96 62 L96 132 Q96 142 86 142 L64 142 Q54 142 54 132 L54 62 Z" fill="url(#${id})" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
       <rect x="60" y="64" width="6" height="68" rx="3" fill="#fff" opacity="0.28"/>
-      <rect x="57" y="76" width="36" height="40" rx="3" fill="rgba(255,255,255,0.88)"/>
-      <text x="75" y="94" text-anchor="middle" font-size="6.4" font-weight="700" fill="#1d1a18" letter-spacing="0.6">${escapeXml(brandShort.toUpperCase())}</text>
+      <rect x="56" y="76" width="38" height="40" rx="3" fill="rgba(255,255,255,0.9)"/>
+      <text x="75" y="94" text-anchor="middle" font-size="5.4" font-weight="700" fill="#1d1a18" letter-spacing="0.3">${escapeXml(brandShort)}</text>
       <circle cx="75" cy="107" r="4.5" fill="${swatch}"/>
     `;
   } else if (shape === "tube") {
@@ -76,7 +123,7 @@ function renderPackSVG(p) {
       <rect x="51" y="18" width="48" height="6" rx="1.5" fill="${c1}" stroke="rgba(0,0,0,0.12)" stroke-width="0.8"/>
       <rect x="60" y="114" width="30" height="26" rx="4" fill="${c2}"/>
       <path d="M57 32 L63 108" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.28"/>
-      <text x="75" y="68" text-anchor="middle" font-size="6.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.6">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="68" text-anchor="middle" font-size="5.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.3">${escapeXml(brandShort)}</text>
       <rect x="64" y="77" width="22" height="3" rx="1.5" fill="${swatch}"/>
     `;
   } else if (shape === "dome") {
@@ -86,22 +133,22 @@ function renderPackSVG(p) {
       <ellipse cx="75" cy="94" rx="35" ry="12" fill="${swatch}" opacity="0.95"/>
       <ellipse cx="64" cy="76" rx="10" ry="5" fill="#fff" opacity="0.32" transform="rotate(-18 64 76)"/>
       <rect x="40" y="95" width="70" height="6" fill="${c2}"/>
-      <text x="75" y="117" text-anchor="middle" font-size="6.8" font-weight="700" fill="${darkLabel}" letter-spacing="1">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="117" text-anchor="middle" font-size="6.2" font-weight="700" fill="${darkLabel}" letter-spacing="0.6">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "cushion") {
     body = `
       <ellipse cx="75" cy="84" rx="44" ry="48" fill="url(#${id})" stroke="rgba(0,0,0,0.12)" stroke-width="1.2"/>
       <ellipse cx="75" cy="84" rx="37" ry="41" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
       <ellipse cx="58" cy="58" rx="10" ry="18" fill="#fff" opacity="0.26" transform="rotate(24 58 58)"/>
-      <text x="75" y="87" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" letter-spacing="1.4">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="87" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" letter-spacing="1.2">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "jar") {
     body = `
       <rect x="42" y="54" width="66" height="20" rx="5" fill="${c2}"/>
       <rect x="40" y="74" width="70" height="58" rx="12" fill="url(#${id})" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
       <rect x="46" y="80" width="8" height="44" rx="4" fill="#fff" opacity="0.28"/>
-      <rect x="52" y="92" width="46" height="24" rx="3" fill="rgba(255,255,255,0.88)"/>
-      <text x="75" y="106" text-anchor="middle" font-size="6.6" font-weight="700" fill="#1d1a18" letter-spacing="0.7">${escapeXml(brandShort.toUpperCase())}</text>
+      <rect x="51" y="92" width="48" height="24" rx="3" fill="rgba(255,255,255,0.9)"/>
+      <text x="75" y="106" text-anchor="middle" font-size="5.8" font-weight="700" fill="#1d1a18" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "lipstick") {
     body = `
@@ -109,7 +156,7 @@ function renderPackSVG(p) {
       <rect x="61" y="46" width="28" height="34" rx="2" fill="${c1}"/>
       <rect x="57" y="80" width="36" height="58" rx="4" fill="${c2}"/>
       <rect x="61" y="84" width="5" height="50" rx="2" fill="#fff" opacity="0.22"/>
-      <text x="75" y="112" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff" letter-spacing="0.8">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="112" text-anchor="middle" font-size="5.4" font-weight="700" fill="#fff" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "stick") {
     body = `
@@ -117,14 +164,14 @@ function renderPackSVG(p) {
       <rect x="56" y="46" width="38" height="22" rx="2" fill="${c2}"/>
       <rect x="54" y="68" width="42" height="72" rx="8" fill="url(#${id})" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
       <rect x="60" y="74" width="6" height="58" rx="3" fill="#fff" opacity="0.28"/>
-      <text x="75" y="108" text-anchor="middle" font-size="6.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.8">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="108" text-anchor="middle" font-size="5.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "lipoil") {
     body = `
       <rect x="61" y="20" width="28" height="44" rx="5" fill="${c2}"/>
       <rect x="57" y="64" width="36" height="76" rx="10" fill="url(#${id})" stroke="rgba(0,0,0,0.1)" stroke-width="1"/>
       <rect x="63" y="72" width="6" height="60" rx="3" fill="#fff" opacity="0.34"/>
-      <text x="75" y="106" text-anchor="middle" font-size="6.3" font-weight="700" fill="${darkLabel}" letter-spacing="0.7">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="106" text-anchor="middle" font-size="5.4" font-weight="700" fill="${darkLabel}" letter-spacing="0.3">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "compact") {
     body = `
@@ -133,7 +180,7 @@ function renderPackSVG(p) {
       <rect x="38" y="86" width="74" height="52" rx="8" fill="url(#${id})" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>
       <rect x="45" y="93" width="28" height="38" rx="4" fill="${swatch}"/>
       <rect x="77" y="93" width="28" height="38" rx="4" fill="${swatch}" opacity="0.78"/>
-      <text x="75" y="62" text-anchor="middle" font-size="6.6" font-weight="700" fill="#231f1d" letter-spacing="0.7">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="62" text-anchor="middle" font-size="6.2" font-weight="700" fill="#231f1d" letter-spacing="0.5">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "mask") {
     body = `
@@ -143,7 +190,7 @@ function renderPackSVG(p) {
       <circle cx="68" cy="72" r="2.5" fill="${c2}" opacity="0.5"/>
       <circle cx="82" cy="72" r="2.5" fill="${c2}" opacity="0.5"/>
       <path d="M68 82 Q75 88 82 82" stroke="${c2}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <text x="75" y="114" text-anchor="middle" font-size="6.8" font-weight="700" fill="${darkLabel}" letter-spacing="0.7">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="114" text-anchor="middle" font-size="6.0" font-weight="700" fill="${darkLabel}" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "pencil") {
     body = `
@@ -161,7 +208,7 @@ function renderPackSVG(p) {
       <ellipse cx="75" cy="54" rx="16" ry="18" fill="${c2}" opacity="0.9"/>
       <ellipse cx="75" cy="54" rx="10" ry="12" fill="#fff" opacity="0.45"/>
       <circle cx="75" cy="96" r="6" fill="${swatch}" stroke="#fff" stroke-width="1.5"/>
-      <text x="75" y="121" text-anchor="middle" font-size="6.4" font-weight="700" fill="${darkLabel}" letter-spacing="0.8">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="121" text-anchor="middle" font-size="5.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else if (shape === "mist") {
     body = `
@@ -169,7 +216,7 @@ function renderPackSVG(p) {
       <rect x="52" y="38" width="46" height="100" rx="12" fill="url(#${id})" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
       <rect x="52" y="38" width="46" height="32" rx="10" fill="${swatch}" opacity="0.5"/>
       <rect x="58" y="46" width="6" height="82" rx="3" fill="#fff" opacity="0.32"/>
-      <text x="75" y="96" text-anchor="middle" font-size="6.8" font-weight="700" fill="${darkLabel}" letter-spacing="0.8">${escapeXml(brandShort.toUpperCase())}</text>
+      <text x="75" y="96" text-anchor="middle" font-size="5.6" font-weight="700" fill="${darkLabel}" letter-spacing="0.4">${escapeXml(brandShort)}</text>
     `;
   } else {
     // pump bottle
@@ -178,8 +225,8 @@ function renderPackSVG(p) {
       <rect x="60" y="36" width="30" height="12" rx="3" fill="${c2}"/>
       <rect x="50" y="48" width="50" height="92" rx="10" fill="url(#${id})" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
       <rect x="56" y="54" width="7" height="78" rx="3.5" fill="#fff" opacity="0.26"/>
-      <rect x="56" y="76" width="38" height="38" rx="3" fill="rgba(255,255,255,0.88)"/>
-      <text x="75" y="94" text-anchor="middle" font-size="6.4" font-weight="700" fill="#1d1a18" letter-spacing="0.6">${escapeXml(brandShort.toUpperCase())}</text>
+      <rect x="54" y="76" width="42" height="38" rx="3" fill="rgba(255,255,255,0.9)"/>
+      <text x="75" y="94" text-anchor="middle" font-size="5.4" font-weight="700" fill="#1d1a18" letter-spacing="0.3">${escapeXml(brandShort)}</text>
       <rect x="65" y="102" width="20" height="4" rx="2" fill="${swatch}"/>
     `;
   }
@@ -304,6 +351,26 @@ function renderMoods() {
   });
 }
 
+function renderStickyCatBar() {
+  const bar = document.getElementById("stickyCatBar");
+  if (!bar) return;
+  bar.innerHTML = `<div class="sticky-cat-inner">` + CATEGORIES.map((c) => {
+    const count = c.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === c.id).length;
+    const label = c.id === "all" ? "All Picks" : c.label;
+    return `<button type="button" class="sticky-cat-pill ${state.category === c.id && state.view === "explore" ? "active" : ""}" data-scat="${c.id}">${label} <span class="sc-count">${count}</span></button>`;
+  }).join("") + `</div>`;
+  bar.querySelectorAll("[data-scat]").forEach((btn) => {
+    btn.onclick = () => {
+      state.category = btn.dataset.scat;
+      if (state.view !== "explore") switchView("explore");
+      renderStickyCatBar();
+      renderVisualCategories();
+      renderProducts();
+      document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
+}
+
 function renderVisualCategories() {
   const grid = document.getElementById("visualCatGrid");
   grid.innerHTML = CATEGORIES.map((c) => {
@@ -322,6 +389,7 @@ function renderVisualCategories() {
   grid.querySelectorAll("[data-cat]").forEach((el) => {
     el.onclick = () => {
       state.category = el.dataset.cat;
+      renderStickyCatBar();
       renderVisualCategories();
       renderProducts();
       document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -331,11 +399,14 @@ function renderVisualCategories() {
 
 function renderBrandStrip() {
   const strip = document.getElementById("brandStrip");
+  const visibleBrands = state.brandsExpanded ? FEATURED_BRANDS : FEATURED_BRANDS.slice(0, 12);
+  if (state.brand !== "all" && !visibleBrands.includes(state.brand)) visibleBrands.push(state.brand);
   strip.innerHTML = `<button class="brand-pill ${state.brand === "all" ? "active" : ""}" data-brand="all">All Brands</button>` +
-    FEATURED_BRANDS.map((b) => {
+    visibleBrands.map((b) => {
       const n = PRODUCTS.filter((p) => p.brand === b).length;
       return `<button class="brand-pill ${state.brand === b ? "active" : ""}" data-brand="${b}">${b} (${n})</button>`;
-    }).join("");
+    }).join("") +
+    `<button type="button" class="brand-more-btn" id="toggleBrandsBtn">${state.brandsExpanded ? "Show fewer brands ▴" : `Show all ${FEATURED_BRANDS.length} brands ▾`}</button>`;
   strip.querySelectorAll("[data-brand]").forEach((btn) => {
     btn.onclick = () => {
       state.brand = state.brand === btn.dataset.brand ? "all" : btn.dataset.brand;
@@ -343,6 +414,8 @@ function renderBrandStrip() {
       renderProducts();
     };
   });
+  const tgl = document.getElementById("toggleBrandsBtn");
+  if (tgl) tgl.onclick = () => { state.brandsExpanded = !state.brandsExpanded; renderBrandStrip(); };
 }
 
 function buildProductCard(p) {
@@ -428,17 +501,51 @@ function renderProducts() {
   } else if (state.mood) {
     const m = MOOD_EDITS.find((x) => x.id === state.mood);
     hint.innerHTML = m ? `Active Mood: <strong>${m.emoji} ${m.title}</strong>` : "";
+  } else if (state.category !== "all") {
+    const c = getCat(state.category);
+    hint.innerHTML = c ? `Category: <strong>${c.label}</strong>` : "";
   } else {
     hint.textContent = "";
   }
 
   const grid = document.getElementById("productGrid");
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No exact matches</h3><p>Try resetting one of the active filters or picking another Beauty Mood.</p></div>`;
+    grid.className = "";
+    grid.innerHTML = `<div class="empty-state"><h3>No exact matches</h3><p>Try resetting one of the active filters or picking another Beauty Mood.</p></div>`;
     return;
   }
-  grid.innerHTML = list.map(buildProductCard).join("");
-  wireCards(grid);
+
+  if (state.layout === "grouped" && state.category === "all") {
+    grid.className = "";
+    const orderedCats = CATEGORIES.filter((c) => c.id !== "all").sort((a, b) => a.order - b.order);
+    grid.innerHTML = orderedCats.map((c) => {
+      const items = list.filter((p) => p.category === c.id);
+      if (!items.length) return "";
+      return `
+        <section class="cat-section-block" id="cat-sec-${c.id}">
+          <div class="cat-section-head">
+            <h3>${c.label} <span class="cat-section-count">${items.length} ${items.length === 1 ? "pick" : "picks"}</span></h3>
+            <button type="button" class="cat-focus-btn" data-focus-cat="${c.id}">Focus ${c.label} →</button>
+          </div>
+          <div class="product-grid">${items.map(buildProductCard).join("")}</div>
+        </section>
+      `;
+    }).join("");
+    grid.querySelectorAll("[data-focus-cat]").forEach((btn) => {
+      btn.onclick = () => {
+        state.category = btn.dataset.focusCat;
+        renderStickyCatBar();
+        renderVisualCategories();
+        renderProducts();
+        document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+    wireCards(grid);
+  } else {
+    grid.className = "product-grid";
+    grid.innerHTML = list.map(buildProductCard).join("");
+    wireCards(grid);
+  }
 }
 
 function renderEditions() {
@@ -644,6 +751,7 @@ function resetAllFilters(shouldRender = true) {
   state.search = "";
   state.attributes.clear();
   syncControls();
+  renderStickyCatBar();
   renderMoods();
   renderVisualCategories();
   renderRegionStrip();
@@ -683,14 +791,28 @@ function init() {
     attrRow.insertBefore(b, resetBtn);
   });
 
+  renderStickyCatBar();
   renderMoods();
   renderVisualCategories();
   renderRegionStrip();
   renderBrandStrip();
   renderProducts();
 
-  document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => switchView(b.dataset.view));
-  document.getElementById("brandHome").onclick = () => switchView("explore");
+  document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => { switchView(b.dataset.view); renderStickyCatBar(); });
+  document.getElementById("brandHome").onclick = () => { switchView("explore"); renderStickyCatBar(); };
+
+  document.querySelectorAll(".layout-btn").forEach((b) => {
+    b.onclick = () => {
+      state.layout = b.dataset.layout;
+      document.querySelectorAll(".layout-btn").forEach((x) => x.classList.toggle("active", x.dataset.layout === state.layout));
+      if (state.layout === "grouped" && state.category !== "all") {
+        state.category = "all";
+        renderStickyCatBar();
+        renderVisualCategories();
+      }
+      renderProducts();
+    };
+  });
 
   // Fun Surprise Me button
   document.getElementById("surpriseBtn").onclick = () => {
@@ -699,7 +821,7 @@ function init() {
   };
 
   // Hero CTAs & Collage quick jumps
-  document.getElementById("ctaBrowse").onclick = () => document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("ctaBrowse").onclick = () => document.getElementById("categoriesAnchor").scrollIntoView({ behavior: "smooth" });
   const cta2026 = document.getElementById("cta2026");
   if (cta2026) cta2026.onclick = () => { resetAllFilters(false); state.year = "2026"; syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.getElementById("ctaMedik8").onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; renderMoods(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
