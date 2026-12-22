@@ -741,9 +741,12 @@ function openModal(id) {
       <div style="font-size:0.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;">${p.brand} · ${p.origin}</div>
       <h2 style="font-family:var(--font-serif);font-size:1.85rem;line-height:1.12;">${p.name}</h2>
       <p style="font-size:0.88rem;color:var(--muted);">${p.vogueNote}</p>
-      <div style="margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:10px;">
-        <span style="font-size:1.25rem;font-weight:700;">$${p.priceUsd}</span>
-        <span style="font-size:0.82rem;color:var(--muted);">(${p.priceTier} · ${p.routineStep})</span>
+      <div style="margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:2px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.25rem;font-weight:700;">$${p.priceUsd}</span>
+          <span style="font-size:0.82rem;color:var(--muted);">(${p.priceTier} · ${p.routineStep})</span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);">US retail guide (Sephora / Ulta / Nordstrom / brand-official full size); prices vary by size &amp; retailer.</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="btn-dark" id="modalSaveBtn">${saved ? "♥ Saved to Shelf" : "♡ Save to My Shelf"}</button>
