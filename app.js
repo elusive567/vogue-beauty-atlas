@@ -104,7 +104,15 @@ const BRAND_ABBR = {
   "Fable & Mane": "FABLE&M.",
   "Bread Beauty Supply": "BREAD",
   "Living Proof": "LIVING P.",
-  "Maria Nila": "M. NILA"
+  "Maria Nila": "M. NILA",
+  "Drunk Elephant": "DRUNK EL.",
+  "Dermalogica": "DERMALOG.",
+  "Dear, Klairs": "KLAIRS",
+  "Dr. Dennis Gross": "DR. GROSS",
+  "Rudolph Care": "RUDOLPH",
+  "Dieux Skin": "DIEUX",
+  "YSL Beauty": "YSL",
+  "CurrentBody": "CURRENTB."
 };
 
 function shortBrandLabel(brand) {
