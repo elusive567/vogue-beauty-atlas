@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vogue Beauty Atlas — Global Best of Beauty (2023–2026)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231a1715'/><text x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23f2c98a'>V</text></svg>" />
+  <meta name="description" content="Explore 63 verified beauty & skincare picks from British Vogue, Vogue US, Vogue Korea, Vogue France & 16 international editions (2023–2026), including MERIT, Medik8, and K-beauty icons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ticker">
+    <span><strong>135 Verified Picks</strong> · 75 From 2026</span>
+    <span>Featuring <strong>MERIT · Medik8 · Augustinus Bader · Victoria Beckham · Rhode · Armani · Beauty of Joseon · Biodance · Mecca Cosmetica</strong></span>
+    <span><strong>16 Global Vogue Editions</strong></span>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-title">Vogue Beauty Atlas</span>
+        <span class="brand-issue">2023–2026 Edit</span>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="explore">Explore Edit</button>
+        <button class="nav-btn" data-view="editions">World Editions <span class="nav-badge" id="editionsBadge">16</span></button>
+        <button class="nav-btn" data-view="shelf">My Shelf <span class="nav-badge" id="shelfBadge">0</span></button>
+        <button class="nav-btn" data-view="compare">Compare <span class="nav-badge" id="compareBadge">0</span></button>
+        <button class="surprise-btn" id="surpriseBtn" title="Discover a random Vogue icon">✨ Surprise Me</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAGAZINE HERO COLLAGE -->
+  <section class="hero-wrap" id="heroWrap">
+    <div class="hero-grid">
+      <div class="hero-copy-card">
+        <div>
+          <div class="hero-eyebrow">International Beauty Index · 2023–2026</div>
+          <h1>Global <em>Vogue</em> beauty, visually curated for you.</h1>
+          <p class="hero-lead">
+            Explore <strong>135 verified skincare, makeup, SPF, hair &amp; K-beauty icons</strong> (including <strong>75 picks from 2026</strong>) curated from British, American, Singapore, Australian &amp; European Vogue — featuring <strong>MERIT</strong>, <strong>Medik8</strong>, <strong>Augustinus Bader</strong>, <strong>Victoria Beckham</strong>, and Seoul's viral heroes.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-dark" id="ctaBrowse">Browse All 135 Picks</button>
+            <button class="btn-outline" id="cta2026">✨ 2026 Edit (75)</button>
+            <button class="btn-outline" id="ctaMedik8">🇬🇧 Medik8 &amp; British</button>
+            <button class="btn-outline" id="ctaMerit">💄 MERIT (6)</button>
+            <button class="btn-outline" id="ctaKbeauty">🇰🇷 K-Beauty (27)</button>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-box"><strong id="statTotal">135</strong><span>Verified Picks</span></div>
+          <div class="metric-box"><strong id="stat2026">75</strong><span>2026 Picks</span></div>
+          <div class="metric-box"><strong id="statKbeauty">27</strong><span>K-Beauty Icons</span></div>
+          <div class="metric-box"><strong id="statVegan">101</strong><span>Vegan Formulas</span></div>
+        </div>
+      </div>
+
+      <div class="hero-collage">
+        <div class="collage-tile tall" data-quick-mood="british-clinical">
+          <img src="assets/serums.jpg" alt="Clinical luxury serums on sunlit stone" />
+          <div class="collage-overlay">
+            <span class="collage-tag">British Vogue Spotlight</span>
+            <h3>Medik8 &amp; Clinical Glow</h3>
+            <p>Exo-PDRN Prismatic+, Crystal Retinal, Liquid Peptides MP &amp; Bader →</p>
+          </div>
+        </div>
+
+        <div class="collage-tile" data-quick-mood="seoul-glass">
+          <img src="assets/masks.jpg" alt="Korean hydrogel glass skin mask editorial" />
+          <div class="collage-overlay">
+            <span class="collage-tag">🇰🇷 Vogue Korea &amp; SG</span>
+            <h3>Seoul Glass-Skin Edit</h3>
+            <p>Biodance, Numbuzin, Beauty of Joseon, SKIN1004, AESTURA →</p>
+          </div>
+        </div>
+
+        <div class="collage-tile" data-quick-mood="clean-girl">
+          <img src="assets/lips_eyes.jpg" alt="Minimalist luxury lip oils, lipstick and kajal liner" />
+          <div class="collage-overlay">
+            <span class="collage-tag">💄 5-Minute Beauty</span>
+            <h3>MERIT, Rhode &amp; Lip Icons</h3>
+            <p>Flush Balm, Glazing Milk, Barrier Butter, Dior Lip Glow Oil →</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- EXPLORE VIEW -->
+    <section class="view-panel active" id="view-explore">
+      <!-- Fun Mood Matcher -->
+      <div class="block-head">
+        <div>
+          <h2>Pick Your Beauty Mood</h2>
+          <p>Tap an editorial vibe to filter instantly, or explore visually by category below.</p>
+        </div>
+      </div>
+      <div class="mood-grid" id="moodGrid"></div>
+
+      <!-- Visual Category Photo Gallery -->
+      <div class="block-head">
+        <div>
+          <h2>Shop by Category</h2>
+          <p>Visual breakdown of all 135 verified picks across Skincare, SPF, Masks, Lip &amp; Eye, Makeup, and Hair &amp; Tech.</p>
+        </div>
+      </div>
+      <div class="visual-cat-grid" id="visualCatGrid"></div>
+
+      <!-- Regional Vogue Quick Strip -->
+      <div class="block-head" style="margin-top:14px;">
+        <div>
+          <h2>Filter by Vogue Region</h2>
+          <p>Jump straight into British, American, Singapore, Australian, European, or 2026-only picks.</p>
+        </div>
+      </div>
+      <div class="brand-strip" id="regionStrip"></div>
+
+      <!-- Featured Brands Strip -->
+      <div class="block-head" style="margin-top:8px;">
+        <div>
+          <h2>Iconic Brands</h2>
+          <p>Jump straight to MERIT, Medik8, British Vogue winners, Aussie SPF icons, and Seoul cult favorites.</p>
+        </div>
+      </div>
+      <div class="brand-strip" id="brandStrip"></div>
+
+      <!-- Search + Filters -->
+      <div class="toolbar" id="catalogAnchor">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search 135 products: MERIT, Medik8, Armani, Mecca, PDRN, SPF..." />
+          </div>
+          <select class="select-pill" id="editionSelect"></select>
+          <select class="select-pill" id="yearSelect">
+            <option value="all">2023–2026 (All Recent)</option>
+            <option value="2026">2026 Only (75)</option>
+            <option value="2025">2025 Only (40)</option>
+            <option value="2024">2024 Only (19)</option>
+            <option value="2023">2023 Only (1)</option>
+          </select>
+          <select class="select-pill" id="skinSelect"></select>
+          <select class="select-pill" id="sortSelect">
+            <option value="newest">Sort: Newest (2026→2023)</option>
+            <option value="featured">Editor Curated</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="brand">Brand: A → Z</option>
+          </select>
+        </div>
+
+        <div class="attr-row" id="attrRow">
+          <button class="reset-link" id="resetFiltersBtn" type="button">Reset all filters</button>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <span id="resultsCount">Showing 135 verified products</span>
+        <span id="activeHint"></span>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- WORLD EDITIONS VIEW -->
+    <section class="view-panel" id="view-editions">
+      <div class="block-head">
+        <div>
+          <h2>16 Global Vogue Beauty Editions</h2>
+          <p>Explore every country’s signature beauty philosophy, jump to its official Vogue Beauty portal, or filter our verified picks by edition.</p>
+        </div>
+        <select class="select-pill" id="regionSelect">
+          <option value="all">All Regions</option>
+          <option value="Europe">Europe (UK, France, Italy, Nordics...)</option>
+          <option value="Asia-Pacific">Asia-Pacific (Korea, Japan, Australia...)</option>
+          <option value="Americas">Americas (US, Mexico)</option>
+          <option value="Middle East">Middle East</option>
+        </select>
+      </div>
+      <div class="editions-grid" id="editionsGrid"></div>
+    </section>
+
+    <!-- MY SHELF VIEW -->
+    <section class="view-panel" id="view-shelf">
+      <div class="block-head">
+        <div>
+          <h2>My Personalized Beauty Shelf &amp; Routine</h2>
+          <p>Tap ♡ on any product to save it here—we automatically organize your shelf into step-by-step routine order.</p>
+        </div>
+        <button class="btn-outline" id="clearShelfBtn">Clear Shelf</button>
+      </div>
+      <div class="shelf-stats" id="shelfStats"></div>
+      <div class="routine-strip" id="routineStrip"></div>
+      <div class="product-grid" id="shelfGrid"></div>
+    </section>
+
+    <!-- COMPARE VIEW -->
+    <section class="view-panel" id="view-compare">
+      <div class="block-head">
+        <div>
+          <h2>Side-by-Side Formula &amp; Ethics Comparison</h2>
+          <p>Compare up to 3 products across Vegan status, Cruelty-Free, Fragrance-Free, K-Beauty origin, Key Actives, and Price.</p>
+        </div>
+        <button class="btn-outline" id="clearCompareBtn">Clear Comparison</button>
+      </div>
+      <div id="compareContainer"></div>
+    </section>
+  </main>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-top" id="modalTop"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Vogue Beauty Atlas · Every product name is verified against official brand catalogs (2023–2026). Vegan, cruelty-free, and fragrance-free tags reflect brand disclosures and may vary by shade or reformulation.
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
