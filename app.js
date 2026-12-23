@@ -448,6 +448,8 @@ function switchView(view) {
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `view-${view}`));
   document.getElementById("heroWrap").style.display = view === "explore" ? "block" : "none";
+  const catBar = document.getElementById("stickyCatBar");
+  if (catBar) catBar.style.display = view === "explore" ? "" : "none";
   if (view === "explore") renderProducts();
   if (view === "editions") renderEditions();
   if (view === "shelf") renderShelf();
@@ -525,6 +527,7 @@ function renderStickyCatBar() {
 
 function renderVisualCategories() {
   const grid = document.getElementById("visualCatGrid");
+  if (!grid) return;
   grid.innerHTML = CATEGORIES.map((c) => {
     const count = c.id === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.category === c.id).length;
     return `
@@ -610,13 +613,11 @@ function buildProductCard(p) {
 
         <div class="card-tags">
           <span class="mini-tag">${getCat(p.category)?.label || p.category}</span>
-          ${p.attributes.crueltyFree ? `<span class="mini-tag yes">Cruelty-Free</span>` : ""}
-          ${p.attributes.fragranceFree ? `<span class="mini-tag yes">Fragrance-Free</span>` : ""}
-          ${p.attributes.refillable ? `<span class="mini-tag yes">Refillable</span>` : ""}
+          ${p.attributes.fragranceFree ? `<span class="mini-tag yes">Fragrance-Free</span>` : p.attributes.crueltyFree ? `<span class="mini-tag yes">Cruelty-Free</span>` : p.attributes.refillable ? `<span class="mini-tag yes">Refillable</span>` : ""}
         </div>
 
         <div class="card-footer">
-          <div class="price">$${p.priceUsd} <span>· ${p.priceTier}</span></div>
+          <div class="price">$${p.priceUsd}</div>
           <div style="display:flex;gap:6px;">
             <button class="tiny-btn ${cmp ? "active" : ""}" data-compare="${p.id}">${cmp ? "Comparing ✓" : "Compare"}</button>
             <button class="tiny-btn" data-open="${p.id}">Details</button>
@@ -670,19 +671,24 @@ function renderProducts() {
     return;
   }
 
+  updateFiltersBadge();
+
   if (state.layout === "grouped" && state.category === "all") {
     grid.className = "";
     const orderedCats = CATEGORIES.filter((c) => c.id !== "all").sort((a, b) => a.order - b.order);
+    const PREVIEW_LIMIT = 8;
     grid.innerHTML = orderedCats.map((c) => {
       const items = list.filter((p) => p.category === c.id);
       if (!items.length) return "";
+      const visible = items.slice(0, PREVIEW_LIMIT);
+      const hasMore = items.length > PREVIEW_LIMIT;
       return `
         <section class="cat-section-block" id="cat-sec-${c.id}">
           <div class="cat-section-head">
             <h3>${c.label} <span class="cat-section-count">${items.length} ${items.length === 1 ? "pick" : "picks"}</span></h3>
-            <button type="button" class="cat-focus-btn" data-focus-cat="${c.id}">Focus ${c.label} →</button>
+            <button type="button" class="cat-focus-btn" data-focus-cat="${c.id}">${hasMore ? `See all ${items.length} →` : `Focus ${c.label} →`}</button>
           </div>
-          <div class="product-grid">${items.map(buildProductCard).join("")}</div>
+          <div class="product-grid">${visible.map(buildProductCard).join("")}</div>
         </section>
       `;
     }).join("");
@@ -1016,7 +1022,7 @@ function openModal(id) {
       <div style="margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:2px;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span style="font-size:1.25rem;font-weight:700;">$${p.priceUsd}</span>
-          <span style="font-size:0.82rem;color:var(--muted);">(${p.priceTier} · ${specs.size} · ${p.routineStep})</span>
+          <span style="font-size:0.82rem;color:var(--muted);">· ${p.routineStep}</span>
         </div>
         <div style="font-size:0.72rem;color:var(--muted);">US retail guide (Sephora / Ulta / Nordstrom / brand-official full size); prices vary by size &amp; retailer.</div>
       </div>
@@ -1036,6 +1042,7 @@ function openModal(id) {
     </div>
   `;
 
+  const activeAttrs = ATTRIBUTE_FILTERS.filter((a) => p.attributes[a.id]);
   document.getElementById("modalBody").innerHTML = `
     <div class="verdict-grid">
       <div class="verdict-box best">
@@ -1047,17 +1054,18 @@ function openModal(id) {
         <div>${verdict.skipIf}</div>
       </div>
     </div>
+    ${activeAttrs.length ? `
     <div>
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px;">Formula &amp; Ethics Profile</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px;">Formula &amp; Ethics Highlights</div>
       <div class="attr-grid">
-        ${ATTRIBUTE_FILTERS.map((a) => `
-          <div class="attr-status ${p.attributes[a.id] ? "yes" : "no"}">
+        ${activeAttrs.map((a) => `
+          <div class="attr-status yes">
             <span>${a.emoji} ${a.label}</span>
-            <span>${p.attributes[a.id] ? "✓" : "—"}</span>
+            <span>✓</span>
           </div>
         `).join("")}
       </div>
-    </div>
+    </div>` : ""}
     <div>
       <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-weight:700;margin-bottom:8px;">Key Active Ingredients</div>
       <div style="display:grid;gap:8px;">
@@ -1067,7 +1075,7 @@ function openModal(id) {
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
       <div class="active-row"><strong>Skin Types:</strong><br/>${p.skinTypes.join(", ")}</div>
       <div class="active-row"><strong>Texture:</strong><br/>${p.texture}</div>
-      <div class="active-row"><strong>Featured In:</strong><br/>${p.editions.map((eid) => `${getEd(eid)?.flag} ${getEd(eid)?.name}`).join(" · ")}</div>
+      <div class="active-row"><strong>Featured In:</strong><div class="featured-ed-list">${p.editions.map((eid) => `<span class="featured-ed-pill">${getEd(eid)?.flag} ${getEd(eid)?.name}</span>`).join("")}</div></div>
     </div>
     <div class="editor-tip"><strong>Editor Application Tip:</strong> ${p.editorTip}</div>
     ${pairings.length ? `
@@ -1132,6 +1140,19 @@ function resetAllFilters(shouldRender = true) {
   if (shouldRender) renderProducts();
 }
 
+function updateFiltersBadge() {
+  const badge = document.getElementById("filtersCountBadge");
+  if (!badge) return;
+  let count = 0;
+  if (state.edition !== "all") count++;
+  if (state.year !== "all") count++;
+  if (state.skinType !== "All") count++;
+  if (state.priceTier !== "all") count++;
+  count += state.attributes.size;
+  badge.textContent = String(count);
+  badge.hidden = count === 0;
+}
+
 function syncControls() {
   document.getElementById("editionSelect").value = state.edition;
   document.getElementById("yearSelect").value = state.year;
@@ -1141,6 +1162,7 @@ function syncControls() {
   document.getElementById("sortSelect").value = state.sort;
   document.getElementById("searchInput").value = state.search;
   document.querySelectorAll(".attr-chip").forEach((c) => c.classList.toggle("active", state.attributes.has(c.dataset.attr)));
+  updateFiltersBadge();
 }
 
 function init() {
@@ -1156,6 +1178,16 @@ function init() {
       return `<option value="${c.id}">${c.label}${c.id === "all" ? "" : ` (${n})`}</option>`;
     }).join("");
     concernSel.onchange = (e) => { state.concern = e.target.value; renderProducts(); };
+  }
+
+  const filtersToggleBtn = document.getElementById("filtersToggleBtn");
+  const toolbarDrawer = document.getElementById("toolbarDrawer");
+  if (filtersToggleBtn && toolbarDrawer) {
+    filtersToggleBtn.onclick = () => {
+      const open = toolbarDrawer.hidden;
+      toolbarDrawer.hidden = !open;
+      filtersToggleBtn.setAttribute("aria-expanded", String(open));
+    };
   }
 
   const attrRow = document.getElementById("attrRow");
@@ -1215,15 +1247,17 @@ function init() {
   };
 
   // Hero CTAs & Collage quick jumps
-  document.getElementById("ctaBrowse").onclick = () => document.getElementById("categoriesAnchor").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("ctaBrowse").onclick = () => document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" });
   const cta2026 = document.getElementById("cta2026");
   if (cta2026) cta2026.onclick = () => { resetAllFilters(false); state.year = "2026"; syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   const ctaHair = document.getElementById("ctaHair");
   if (ctaHair) ctaHair.onclick = () => { resetAllFilters(false); state.category = "hair-tools"; renderStickyCatBar(); renderVisualCategories(); renderCatSubStrip(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
-  document.getElementById("ctaMedik8").onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; state.discoveryTab = "mood"; renderMoods(); renderDiscoveryTabs(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  const ctaMedik8 = document.getElementById("ctaMedik8");
+  if (ctaMedik8) ctaMedik8.onclick = () => { resetAllFilters(false); state.mood = "british-clinical"; state.discoveryTab = "mood"; renderMoods(); renderDiscoveryTabs(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   const ctaMerit = document.getElementById("ctaMerit");
   if (ctaMerit) ctaMerit.onclick = () => { resetAllFilters(false); state.brand = "MERIT"; state.discoveryTab = "brands"; renderBrandStrip(); renderDiscoveryTabs(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
-  document.getElementById("ctaKbeauty").onclick = () => { resetAllFilters(false); state.attributes.add("kBeauty"); syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
+  const ctaKbeauty = document.getElementById("ctaKbeauty");
+  if (ctaKbeauty) ctaKbeauty.onclick = () => { resetAllFilters(false); state.attributes.add("kBeauty"); syncControls(); renderProducts(); document.getElementById("catalogAnchor").scrollIntoView({ behavior: "smooth" }); };
   document.querySelectorAll("[data-quick-mood]").forEach((tile) => {
     tile.onclick = () => {
       resetAllFilters(false);

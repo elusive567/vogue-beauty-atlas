@@ -14,7 +14,7 @@
 <body>
   <div class="ticker">
     <span><strong>235 Verified Picks</strong> · 121 From 2026</span>
-    <span>Featuring <strong>MERIT · Medik8 · Oribe · Olaplex · Gisou · K18 · Augustinus Bader · Rhode · Beauty of Joseon · La Mer · Dyson</strong></span>
+    <span class="ticker-brands">Featuring <strong>MERIT · Medik8 · Oribe · Olaplex · Gisou · K18 · Augustinus Bader · Rhode · Beauty of Joseon · La Mer · Dyson</strong></span>
     <span><strong>16 Global Vogue Editions</strong></span>
   </div>
 
@@ -51,8 +51,6 @@
           <div class="hero-cta-row">
             <button class="btn-dark" id="ctaBrowse">Browse All 235 Picks</button>
             <button class="btn-outline" id="cta2026">✨ 2026 Edit (121)</button>
-            <button class="btn-outline" id="ctaHair">🧴 Haircare (37)</button>
-            <button class="btn-outline" id="ctaMedik8">🇬🇧 Medik8 &amp; British</button>
             <button class="btn-outline" id="ctaKbeauty">🇰🇷 K-Beauty (36)</button>
           </div>
         </div>
@@ -99,15 +97,6 @@
   <main class="container">
     <!-- EXPLORE VIEW -->
     <section class="view-panel active" id="view-explore">
-      <!-- Visual Category Photo Gallery FIRST for instant organization -->
-      <div class="block-head" id="categoriesAnchor">
-        <div>
-          <h2>Browse by Category</h2>
-          <p>Start with any of the 9 clear categories below — all 235 verified picks sorted cleanly by routine step.</p>
-        </div>
-      </div>
-      <div class="visual-cat-grid" id="visualCatGrid"></div>
-
       <!-- Compact Tabbed Discovery Bar (Mood · Region · Top Brands) -->
       <div class="discovery-card" id="discoveryCard">
         <div class="discovery-head">
@@ -131,20 +120,11 @@
 
       <!-- Search + Filters -->
       <div class="toolbar" id="catalogAnchor">
-        <div class="toolbar-row">
+        <div class="toolbar-row toolbar-main-row">
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
-            <input type="search" id="searchInput" placeholder="Search 235 products, mascaras, liners, shampoos, brands..." />
+            <input type="search" id="searchInput" placeholder="Search 235 picks, brands, ingredients…" />
           </div>
-          <select class="select-pill" id="editionSelect"></select>
-          <select class="select-pill" id="yearSelect">
-            <option value="all">2023–2026 (All Recent)</option>
-            <option value="2026">2026 Only (121)</option>
-            <option value="2025">2025 Only (93)</option>
-            <option value="2024">2024 Only (20)</option>
-            <option value="2023">2023 Only (1)</option>
-          </select>
-          <select class="select-pill" id="skinSelect"></select>
           <select class="select-pill" id="concernSelect"></select>
           <select class="select-pill" id="sortSelect">
             <option value="newest">Sort: Newest (2026→2023)</option>
@@ -153,12 +133,27 @@
             <option value="price-desc">Price: High → Low</option>
             <option value="brand">Brand: A → Z</option>
           </select>
+          <button type="button" class="filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="toolbarDrawer">
+            ⚙ Filters <span class="filters-count" id="filtersCountBadge" hidden>0</span>
+          </button>
         </div>
 
-        <div class="price-tier-row" id="priceTierRow" aria-label="Filter by price tier"></div>
-
-        <div class="attr-row" id="attrRow">
-          <button class="reset-link" id="resetFiltersBtn" type="button">Reset all filters</button>
+        <div class="toolbar-drawer" id="toolbarDrawer" hidden>
+          <div class="toolbar-drawer-grid">
+            <select class="select-pill" id="editionSelect"></select>
+            <select class="select-pill" id="yearSelect">
+              <option value="all">2023–2026 (All Recent)</option>
+              <option value="2026">2026 Only (121)</option>
+              <option value="2025">2025 Only (93)</option>
+              <option value="2024">2024 Only (20)</option>
+              <option value="2023">2023 Only (1)</option>
+            </select>
+            <select class="select-pill" id="skinSelect"></select>
+          </div>
+          <div class="price-tier-row" id="priceTierRow" aria-label="Filter by price tier"></div>
+          <div class="attr-row" id="attrRow">
+            <button class="reset-link" id="resetFiltersBtn" type="button">Reset all filters</button>
+          </div>
         </div>
       </div>
 
